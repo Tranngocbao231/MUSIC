@@ -17,28 +17,100 @@
   'use strict';
   if (window.__duoplay) return;
 
-  const config = Object.assign({ blockAds: true }, window.__duoplayConfig);
+  const config = Object.assign({ blockAds: true, audioOnly: true }, window.__duoplayConfig);
   const native = window.webkit?.messageHandlers?.duoplay;
   const onMusic = location.hostname === 'music.youtube.com';
   const stats = { prunedFields: 0, skippedAds: 0 };
 
   function currentVideo() {
-    const videos = [...document.querySelectorAll('video')];
+    const videos = [...document.querySelectorAll('video, audio')];
     return videos.find((v) => !v.paused) || videos.find((v) => v.currentSrc) || null;
   }
+
+  // Tiếng vẫn ra loa khi gạt nút im lặng, kể cả lúc vừa chuyển từ nhạc sang video.
+  if (navigator.audioSession && ['player', 'music'].includes(config.role)) {
+    try { navigator.audioSession.type = 'playback'; } catch { /* bản iOS cũ */ }
+  }
+
+  // ------------------------------------ Nhạc chỉ tải tiếng (YouTube Music)
+
+  // Trình phát của YouTube có sẵn chế độ cho loa thông minh: chỉ tải tiếng, trang hiện ảnh bìa.
+  // Nó đọc cờ `deviceIsAudioOnly` lúc khởi động. Máy nào không phát được kiểu đó thì chuyển sang
+  // `lowest`: vẫn tải hình nhưng ở mức nhỏ nhất và bị ảnh bìa che đi.
+  const AUDIO_KEY = 'dp-audio-only'; // 'ok' khi đã từng phát được, hoặc thời điểm phát hiện bị hỏng
+  const AUDIO_RETRY = 7 * 24 * 3600 * 1000;
+
+  function chooseAudioMode() {
+    if (!onMusic) return 'off';
+    if (!config.audioOnly) { // tắt rồi bật lại trong Cài đặt là thử lại từ đầu
+      localStorage.removeItem(AUDIO_KEY);
+      return 'off';
+    }
+    return Date.now() - Number(localStorage.getItem(AUDIO_KEY)) < AUDIO_RETRY ? 'lowest' : 'audio';
+  }
+  const audioMode = chooseAudioMode();
+
+  function keepLowestVideo(streams) {
+    if (audioMode !== 'lowest' || !Array.isArray(streams?.adaptiveFormats)) return;
+    const lowest = {}; // mỗi kiểu nén giữ một mức, để trình phát còn chọn được kiểu máy hỗ trợ
+    for (const format of streams.adaptiveFormats) {
+      const codec = format.mimeType?.match(/^video\/.*codecs="(\w+)/)?.[1];
+      if (codec && !(lowest[codec]?.height <= format.height)) lowest[codec] = format;
+    }
+    const kept = new Set(Object.values(lowest));
+    streams.adaptiveFormats = streams.adaptiveFormats.filter((f) => !f.mimeType?.startsWith('video/') || kept.has(f));
+  }
+
+  function watchAudioMode() {
+    Object.defineProperty(Object.prototype, 'deviceIsAudioOnly', { configurable: true, writable: true, value: true });
+    let failures = 0;
+    let stuckSeconds = 0;
+    let listening = null;
+    const fail = () => {
+      failures++;
+      stuckSeconds = 0;
+      if (failures < (localStorage.getItem(AUDIO_KEY) === 'ok' ? 4 : 1)) return;
+      localStorage.setItem(AUDIO_KEY, String(Date.now()));
+      location.reload();
+    };
+    document.addEventListener('timeupdate', (e) => {
+      if (!(e.target instanceof HTMLAudioElement) || e.target.currentTime < 1) return;
+      failures = 0;
+      if (localStorage.getItem(AUDIO_KEY) !== 'ok') localStorage.setItem(AUDIO_KEY, 'ok');
+    }, true);
+    setInterval(() => {
+      const player = document.querySelector('#movie_player');
+      if (!player?.getPlayerState) return;
+      if (listening !== player) {
+        listening = player;
+        // 5: trình duyệt không phát được dữ liệu. Các mã khác là do bài hát, ví dụ bị chặn ở Việt Nam.
+        player.addEventListener('onError', (error) => { if ((error?.data ?? error) === 5) fail(); });
+      }
+      const media = player.querySelector('audio, video');
+      const isStuck = player.getPlayerState() === 3 && !(media?.readyState >= 3) && navigator.onLine;
+      stuckSeconds = isStuck ? stuckSeconds + 1 : 0;
+      // Mạng chậm cũng gây ra cảnh này, nên máy đã từng phát được thì không tính là hỏng.
+      if (stuckSeconds >= 15 && localStorage.getItem(AUDIO_KEY) !== 'ok') fail();
+    }, 1000);
+  }
+  if (audioMode === 'audio') watchAudioMode();
 
   // ---------------------------------------------------------------- Quảng cáo
 
   const AD_FIELDS = ['adPlacements', 'adSlots', 'playerAds', 'adBreakHeartbeatParams'];
 
-  function stripAds(data) {
+  function cleanPlayerData(data) {
     if (!data || typeof data !== 'object') return data;
     const items = Array.isArray(data) ? (data.length <= 8 ? data : []) : [data];
     for (const item of items) {
       for (const target of [item, item?.playerResponse]) {
         if (!target || typeof target !== 'object') continue;
+        keepLowestVideo(target.streamingData);
+        // Có bài YouTube Music bắt dừng khi thu nhỏ trang bài hát, làm nút "bài tiếp theo" thành im lặng.
+        const mini = target.playabilityStatus?.miniplayer?.miniplayerRenderer;
+        if (mini) mini.playbackMode = 'PLAYBACK_MODE_ALLOW';
         for (const field of AD_FIELDS) {
-          if (field in target) {
+          if (config.blockAds && field in target) {
             delete target[field];
             stats.prunedFields++;
           }
@@ -51,12 +123,12 @@
   // Lớp 1: gỡ thông tin quảng cáo khỏi dữ liệu trước khi trình phát đọc tới.
   function hookPlayerData() {
     JSON.parse = new Proxy(JSON.parse, {
-      apply: (fn, self, args) => stripAds(Reflect.apply(fn, self, args)),
+      apply: (fn, self, args) => cleanPlayerData(Reflect.apply(fn, self, args)),
     });
     Response.prototype.json = new Proxy(Response.prototype.json, {
-      apply: (fn, self, args) => Reflect.apply(fn, self, args).then(stripAds),
+      apply: (fn, self, args) => Reflect.apply(fn, self, args).then(cleanPlayerData),
     });
-    let initial = stripAds(window.ytInitialPlayerResponse);
+    let initial = cleanPlayerData(window.ytInitialPlayerResponse);
     // Safari có thể nạp script trễ, khi trang đã khai báo biến này bằng `var` và
     // không cho định nghĩa lại. Lúc đó dữ liệu đã được gỡ ngay ở dòng trên.
     if (Object.getOwnPropertyDescriptor(window, 'ytInitialPlayerResponse')?.configurable === false) return;
@@ -64,7 +136,7 @@
       configurable: true,
       enumerable: true,
       get: () => initial,
-      set: (value) => { initial = stripAds(value); },
+      set: (value) => { initial = cleanPlayerData(value); },
     });
   }
 
@@ -113,12 +185,12 @@
     }
   }
 
+  if (config.blockAds || audioMode === 'lowest') hookPlayerData();
   if (config.blockAds) {
-    hookPlayerData();
     hideAdSlots();
     for (const type of ['loadedmetadata', 'playing', 'timeupdate']) {
       document.addEventListener(type, (e) => {
-        if (e.target instanceof HTMLVideoElement) skipVideoAd(e.target);
+        if (e.target instanceof HTMLMediaElement) skipVideoAd(e.target);
       }, true);
     }
   }
@@ -330,7 +402,7 @@
 
   Object.defineProperty(window, '__duoplay', {
     value: {
-      stats, keepPlaying, togglePiP, autoPiP, leaveAutoPiP, trackURL, toggleShuffle, cycleRepeat,
+      stats, audioMode, keepPlaying, togglePiP, autoPiP, leaveAutoPiP, trackURL, toggleShuffle, cycleRepeat,
       pause: () => currentVideo()?.pause(),
     },
   });

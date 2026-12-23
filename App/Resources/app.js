@@ -149,6 +149,10 @@
       ytmusic-player-page[player-page-ui-state=TABS_VIEW] ytmusic-player#player { translate: 0 calc(var(--dp-top) - 6px); }
       body:has(ytmusic-player-page[player-page-ui-state=TABS_VIEW]) > #dp-music-tools { display: none; }
 
+      /* Chỉ phát tiếng: video ca nhạc hiện ảnh đứng yên thay cho hình. */
+      html.dp-still ytmusic-player #movie_player { background: #000 var(--dp-cover) center / contain no-repeat !important; }
+      html.dp-still ytmusic-player .html5-video-container { opacity: 0 !important; }
+
       /* Trang này giãn dòng rất rộng cho chữ Việt; thu lại để iPhone thấy được nhiều hơn. */
       ytmusic-chip-cloud-renderer, ytmusic-chip-cloud-renderer #chips { height: 56px !important; }
       ytmusic-chip-cloud-chip-renderer { padding: 6px 0 !important; }
@@ -181,6 +185,27 @@
     send(message);
   }
 
+  // YouTube chuyển trang bằng sự kiện `navigate` của riêng nó, kể cả khi thứ được bấm không phải liên kết,
+  // ví dụ ảnh kênh dưới video. Script này nghe trước trang nên giành được những địa chỉ app phải tự mở.
+  // `messageFor` trả về tin gửi cho app, hoặc null nếu để trang tự chuyển.
+  function interceptNavigation(messageFor) {
+    window.addEventListener('navigate', (e) => {
+      const message = e.detail?.href && messageFor(new URL(e.detail.href, location.href));
+      if (message) takeOver(e, message);
+    }, true);
+    history.pushState = new Proxy(history.pushState, {
+      apply(fn, self, args) {
+        const result = Reflect.apply(fn, self, args);
+        const message = messageFor(new URL(location.href));
+        if (message) { // trang đã chuyển mất rồi: quay lại chỗ cũ
+          send(message);
+          history.back();
+        }
+        return result;
+      },
+    });
+  }
+
   // Tên lớp là nút tương ứng trên thanh điều hướng của trang (đang bị ẩn, app có nút riêng).
   const SECTIONS = {
     home: { path: '/', tab: 'pivot-w2w' },
@@ -199,26 +224,16 @@
     const sectionOf = (path) => (path === '/' ? 'home' : path.startsWith('/shorts') ? 'shorts'
       : path === SECTIONS.subscriptions.path ? 'subscriptions' : /^\/feed\/(library|you)/.test(path) ? 'you' : '');
     const report = () => send(`section:${sectionOf(location.pathname)}`);
-    history.pushState = new Proxy(history.pushState, {
-      apply(fn, self, args) {
-        const result = Reflect.apply(fn, self, args);
-        // Có nơi trang mở video bằng mã chứ không qua liên kết.
-        const video = watchURL(location.href);
-        if (video) {
-          send(`open:${video}`);
-          history.back();
-        }
-        report();
-        return result;
-      },
-    });
-    history.replaceState = new Proxy(history.replaceState, {
-      apply(fn, self, args) {
-        const result = Reflect.apply(fn, self, args);
-        report();
-        return result;
-      },
-    });
+    interceptNavigation((url) => (watchURL(url.href) ? `open:${url.href}` : null));
+    for (const name of ['pushState', 'replaceState']) {
+      history[name] = new Proxy(history[name], {
+        apply(fn, self, args) {
+          const result = Reflect.apply(fn, self, args);
+          report();
+          return result;
+        },
+      });
+    }
     window.addEventListener('popstate', report);
     report();
 
@@ -936,13 +951,28 @@
       }, 1500);
     });
 
-    // Kênh, hashtag, danh sách phát... mở ở trang YouTube chính, video thu nhỏ lại.
+    // YouTube tự tắt tiếng khi ngờ rằng trình duyệt không cho tự phát, mà nút bật tiếng của trang
+    // lại nằm dưới lớp nút này. Lớp này không có nút tắt tiếng nên video chính luôn phải có tiếng.
+    let unmutes = 0;
+    listen(['loadstart', 'emptied'], () => { unmutes = 0; });
+    listen(['playing', 'volumechange', 'timeupdate'], ({ target: media }) => {
+      if (!media.muted || media.paused || unmutes >= 5 || player().matches('.ad-showing, .ad-interrupting')) return;
+      unmutes++;
+      call('unMute');
+      media.muted = false;
+      if (media.paused) call('playVideo');
+    });
+
+    // Kênh, hashtag, danh sách phát... mở ở trang YouTube chính, video thu nhỏ lại. Nếu để trang tự mở thì
+    // chúng hiện ngay trong khung video, che mất thanh nút của app.
+    const browseMessage = (url) =>
+      (url.origin === location.origin && !['/watch', '/redirect'].includes(url.pathname) ? `browse:${url.href}` : null);
     window.addEventListener('click', (e) => {
       const link = clickedLink(e);
-      if (!link) return;
-      const url = new URL(link.href, location.href);
-      if (url.origin === location.origin && !['/watch', '/redirect'].includes(url.pathname)) takeOver(e, `browse:${url.href}`);
+      const message = link && browseMessage(new URL(link.href, location.href));
+      if (message) takeOver(e, message);
     }, true);
+    interceptNavigation(browseMessage);
 
     api.open = (href) => {
       const same = new URL(href).searchParams.get('v') === new URLSearchParams(location.search).get('v');
@@ -979,8 +1009,10 @@
     svg { width: 22px; height: 22px; fill: #fff; }`;
 
   function setUpMusic() {
+    const hasPicture = core.audioMode === 'off';
+    root.classList.toggle('dp-still', !hasPicture);
     const tools = shadowHost('dp-music-tools', TOOLS_CSS,
-      button('pip', 'Cửa sổ nổi', () => core.togglePiP()),
+      hasPicture ? button('pip', 'Cửa sổ nổi', () => core.togglePiP()) : '',
       button('swap', 'Mở ở YouTube', () => send('swap')));
 
     // Trang bài đang phát mở ra thì app cất thanh kính đi, nhường chỗ cho các nút ở đáy trang.
@@ -1101,20 +1133,27 @@
     let reported = '';
     let list = '';
 
+    const cover = () => {
+      const images = player()?.getPlayerResponse?.()?.videoDetails?.thumbnail?.thumbnails || [];
+      return images[images.length - 1]?.url || '';
+    };
+    for (const type of ['loadstart', 'loadedmetadata', 'playing']) {
+      document.addEventListener(type, () => root.style.setProperty('--dp-cover', `url("${cover()}")`), true);
+    }
+
     function report(always) {
       const node = player();
-      const video = node?.querySelector('video');
+      const video = node?.querySelector('video, audio');
       const data = node?.getVideoData?.();
       if (!video || !data?.video_id || !data.title || node.matches('.ad-showing, .ad-interrupting')) return;
       const url = new URL(location.href);
       if (url.pathname === '/watch') list = url.searchParams.get('list') || '';
-      const images = node.getPlayerResponse?.()?.videoDetails?.thumbnail?.thumbnails || [];
       const track = {
         id: data.video_id,
         list,
         title: data.title,
         artist: (data.author || '').replace(/ - (Topic|Chủ đề)$/, ''),
-        image: images[images.length - 1]?.url || '',
+        image: cover(),
         isPlaying: !video.paused && !video.ended,
       };
       const key = JSON.stringify(track);
@@ -1127,7 +1166,7 @@
     send('track:null'); // trang vừa nạp lại: chưa có bài nào sẵn sàng phát
     for (const type of ['playing', 'pause', 'ended', 'seeked', 'durationchange']) {
       document.addEventListener(type, (e) => {
-        if (e.target instanceof HTMLVideoElement) report(type === 'seeked' || type === 'durationchange');
+        if (e.target instanceof HTMLMediaElement) report(type === 'seeked' || type === 'durationchange');
       }, true);
     }
 
