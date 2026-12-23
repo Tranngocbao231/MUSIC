@@ -29,13 +29,9 @@ enum MusicRemote {
 
     static func send(_ command: MusicCommand) async {
         if let handler { await handler(command); return }
-        // App đã bị đóng, iOS vừa gọi nó dậy ở chế độ nền nên chưa có trang nào để phát:
-        // đổi nút trên widget thành "mở app và phát".
-        guard var now = SharedStore.load() else { return }
-        now.isReady = false
-        now.track.isPlaying = false
-        SharedStore.save(now)
-        WidgetCenter.shared.reloadTimelines(ofKind: SharedStore.widgetKind)
+        // App đã bị đóng, iOS vừa gọi nó dậy ở chế độ nền nên chưa có trang nào để phát.
+        // Widget vẽ lại, thấy không nối được với app thì đổi nút thành "mở app và phát".
+        WidgetCenter.shared.reloadTimelines(ofKind: WidgetChannel.widgetKind)
     }
 }
 

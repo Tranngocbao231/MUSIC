@@ -1,4 +1,5 @@
 import Foundation
+import Network
 
 /// Bài mà trang YouTube Music báo về (xem `setUpTrackReports` trong app.js).
 struct Track: Codable, Equatable {
@@ -20,69 +21,23 @@ struct Track: Codable, Equatable {
     }
 }
 
-/// Những gì widget cần để vẽ: app ghi, widget đọc.
-struct NowPlaying: Codable, Equatable {
+/// Những gì widget cần để vẽ.
+struct NowPlaying: Codable {
     var track: Track
     /// Lúc ghi `track.position`.
     var updatedAt: Date
-    /// Trang Nhạc còn mở trong app, nên nút trên widget bấm là chạy ngay, không phải mở app.
-    var isReady: Bool
+    /// Ảnh bìa, và ảnh bìa đã làm mờ để làm nền.
+    var cover: Data?
+    var backdrop: Data?
 }
 
-/// Vùng nhớ chung giữa app và widget.
-enum SharedStore {
+/// Đường nối từ app sang widget: app mở một cổng chỉ nghe trong máy, widget nối vào thì nhận được
+/// `NowPlaying` dạng JSON. Không nối được nghĩa là app không chạy hoặc chưa có bài nào.
+///
+/// Không dùng App Group (vùng nhớ chung của iOS) vì nó cần quyền trong chữ ký, mà SideStore bản mới
+/// khi cập nhật app lại chép danh sách quyền của lần cài trước.
+enum WidgetChannel {
     static let widgetKind = "DuoPlayMusic"
-    /// Nil khi công cụ cài đặt không cấp vùng nhớ chung.
-    static let directory: URL? = appGroup.flatMap {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0)
-    }
-
-    /// SideStore thêm mã tài khoản vào sau tên nhóm, nên phải đọc tên thật trong hồ sơ ký.
-    private static var appGroup: String? {
-        let name = "group.com.duoplay.app"
-        guard let profile = SigningProfile.current else { return name } // máy giả lập
-        return profile.appGroups.first { $0.hasPrefix(name) }
-    }
-
-    static func load() -> NowPlaying? {
-        read("now.json").flatMap { try? JSONDecoder().decode(NowPlaying.self, from: $0) }
-    }
-    static var cover: Data? { read("cover.jpg") }
-    static var backdrop: Data? { read("backdrop.jpg") }
-
-    static func save(_ now: NowPlaying) {
-        write(try? JSONEncoder().encode(now), to: "now.json")
-    }
-    static func save(cover: Data?, backdrop: Data?) {
-        write(cover, to: "cover.jpg")
-        write(backdrop, to: "backdrop.jpg")
-    }
-
-    private static func read(_ name: String) -> Data? {
-        directory.flatMap { try? Data(contentsOf: $0.appending(path: name)) }
-    }
-    private static func write(_ data: Data?, to name: String) {
-        guard let file = directory?.appending(path: name) else { return }
-        if let data { try? data.write(to: file, options: .atomic) } else { try? FileManager.default.removeItem(at: file) }
-    }
-}
-
-/// Hồ sơ ký mà công cụ cài đặt nhúng vào app và vào widget.
-struct SigningProfile {
-    let expiry: Date?
-    let appGroups: [String]
-
-    static let current: SigningProfile? = {
-        guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
-              let data = try? Data(contentsOf: url),
-              let start = data.range(of: Data("<?xml".utf8)),
-              let end = data.range(of: Data("</plist>".utf8)),
-              start.lowerBound < end.upperBound,
-              let plist = try? PropertyListSerialization.propertyList(
-                  from: data.subdata(in: start.lowerBound..<end.upperBound), format: nil) as? [String: Any]
-        else { return nil }
-        let entitlements = plist["Entitlements"] as? [String: Any]
-        return SigningProfile(expiry: plist["ExpirationDate"] as? Date,
-                              appGroups: entitlements?["com.apple.security.application-groups"] as? [String] ?? [])
-    }()
+    static let host = NWEndpoint.Host.ipv4(.loopback)
+    static let port: NWEndpoint.Port = 47823
 }
