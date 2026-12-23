@@ -1,0 +1,374 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project DuoPlay.xcodeproj -scheme DuoPlay -destination id=CF916395-7C2A-469D-837A-8AAA3C5B9B22 -derivedDataPath build -collect-test-diagnostics never
+
+2026-12-23 06:29:28.149113+0000 DuoPlayTests-Runner[14714:45471] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-23 06:30:00.333.
+Test Suite 'DuoPlayTests.xctest' started at 2026-12-23 06:30:00.335.
+Test Suite 'WidgetTests' started at 2026-12-23 06:30:00.336.
+Test Case '-[DuoPlayTests.WidgetTests testWidget]' started.
+    t =     0.00s Start Test at 2026-12-23 06:30:00.340
+    t =     2.66s Set Up
+    t =     2.68s Open com.duoplay.app
+    t =     2.69s     Launch com.duoplay.app
+    t =    73.16s         Setting up automation session
+    t =   134.22s Waiting 60.0s for "Trang thử" StaticText to exist
+    t =   135.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Trang thử" StaticText`
+    t =   135.34s         Checking existence of `"Trang thử" StaticText`
+    t =   135.34s             Requesting snapshot of accessibility hierarchy for app with pid 15844
+    t =   139.88s             Find: Descendants matching type StaticText
+    t =   139.89s             Find: Elements matching predicate '"Trang thử" IN identifiers'
+    t =   139.89s         Capturing element debug description
+    t =   140.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Trang thử" StaticText`
+    t =   140.30s         Checking existence of `"Trang thử" StaticText`
+    t =   140.31s             Requesting snapshot of accessibility hierarchy for app with pid 15844
+    t =   140.39s             Find: Descendants matching type StaticText
+    t =   140.40s             Find: Elements matching predicate '"Trang thử" IN identifiers'
+    t =   140.40s         Capturing element debug description
+    t =   141.24s     Checking `Expect predicate `existsNoRetry == 1` for object "Trang thử" StaticText`
+    t =   141.24s         Checking existence of `"Trang thử" StaticText`
+    t =   141.24s             Requesting snapshot of accessibility hierarchy for app with pid 15844
+    t =   141.36s             Find: Descendants matching type StaticText
+    t =   141.36s             Find: Elements matching predicate '"Trang thử" IN identifiers'
+    t =   141.37s         Capturing element debug description
+    t =   142.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Trang thử" StaticText`
+    t =   142.30s         Checking existence of `"Trang thử" StaticText`
+    t =   142.30s             Requesting snapshot of accessibility hierarchy for app with pid 15844
+    t =   144.38s             Find: Descendants matching type StaticText
+    t =   144.39s             Find: Elements matching predicate '"Trang thử" IN identifiers'
+    t =   144.39s         Capturing element debug description
+    t =   145.24s     Checking `Expect predicate `existsNoRetry == 1` for object "Trang thử" StaticText`
+    t =   145.24s         Checking existence of `"Trang thử" StaticText`
+    t =   145.24s             Requesting snapshot of accessibility hierarchy for app with pid 15844
+    t =   146.62s             Find: Descendants matching type StaticText
+    t =   146.63s             Find: Elements matching predicate '"Trang thử" IN identifiers'
+    t =   151.24s Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   152.96s Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   153.43s Pressing Home button
+    t =   157.02s Waiting 20.0s for "DuoPlay" Icon to exist
+    t =   158.10s     Checking `Expect predicate `existsNoRetry == 1` for object "DuoPlay" Icon`
+    t =   158.10s         Checking existence of `"DuoPlay" Icon`
+    t =   158.80s Press "DuoPlay" Icon for 1.5 seconds
+    t =   158.81s     Find the "DuoPlay" Icon
+    t =   159.55s     Check for interrupting elements affecting "DuoPlay" Icon
+    t =   159.81s     Synthesize event
+    t =   165.57s Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   168.87s Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   169.26s Checking existence of `Any (First Match)`
+    t =   170.69s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   170.70s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   170.73s Tap Application 'com.apple.springboard'[0.50, 0.65]
+    t =   170.73s     Find the Application 'com.apple.springboard'
+    t =   170.90s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   170.91s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   170.92s     Check for interrupting elements affecting " " Application
+    t =   171.15s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   171.19s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   171.20s     Synthesize event
+    t =   171.21s         Find the Application 'com.apple.springboard'
+    t =   171.39s             Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   171.39s             Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   171.40s         Find the Application 'com.apple.springboard'
+    t =   171.57s             Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   171.59s             Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   171.63s         Find the Application 'com.apple.springboard'
+    t =   171.82s             Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   171.82s             Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   174.30s Checking existence of `"Edit" Button`
+    t =   175.04s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   175.05s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   175.07s Press Application 'com.apple.springboard'[0.50, 0.62] for 1.5 seconds
+    t =   175.07s     Find the Application 'com.apple.springboard'
+    t =   175.23s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   175.24s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   175.26s     Check for interrupting elements affecting " " Application
+    t =   175.45s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   175.46s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   175.47s     Synthesize event
+    t =   175.48s         Find the Application 'com.apple.springboard'
+    t =   175.66s             Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   175.67s             Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   175.68s         Find the Application 'com.apple.springboard'
+    t =   175.83s             Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   175.83s             Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   175.87s         Find the Application 'com.apple.springboard'
+    t =   176.04s             Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   176.05s             Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   182.81s Waiting 5.0s for "Edit" Button to exist
+    t =   183.82s     Checking `Expect predicate `existsNoRetry == 1` for object "Edit" Button`
+    t =   183.82s         Checking existence of `"Edit" Button`
+    t =   188.07s         Capturing element debug description
+    t =   188.07s     Checking existence of `"Edit" Button`
+    t =   219.09s     Checking existence of `"Edit" Button` (retry 1)
+    t =   250.12s     Checking existence of `"Edit" Button` (retry 2)
+    t =   250.56s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   250.57s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   250.58s Checking existence of `"Edit" Button`
+    t =   250.82s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   250.83s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   250.85s Checking existence of `"Edit" Button`
+    t =   251.00s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   251.00s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   251.02s Waiting 20.0s for "Edit" Button to exist
+    t =   252.06s     Checking `Expect predicate `existsNoRetry == 1` for object "Edit" Button`
+    t =   252.06s         Checking existence of `"Edit" Button`
+    t =   252.22s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   252.23s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   252.25s Tap "Edit" Button
+    t =   252.25s     Find the "Edit" Button
+    t =   252.40s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   252.41s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   252.42s     Check for interrupting elements affecting "Edit" Button
+    t =   252.56s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   252.57s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   252.58s     Synthesize event
+    t =   264.09s Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   272.29s Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   273.35s Waiting 20.0s for "Add Widget" Button to exist
+    t =   274.35s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Widget" Button`
+    t =   274.35s         Checking existence of `"Add Widget" Button`
+    t =   276.21s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   276.23s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   276.46s Tap "Add Widget" Button
+    t =   276.47s     Find the "Add Widget" Button
+    t =   278.47s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   278.52s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   278.67s     Check for interrupting elements affecting "Add Widget" Button
+    t =   279.20s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   279.21s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   279.24s     Synthesize event
+    t =   287.07s Waiting 20.0s for SearchField (First Match) to exist
+    t =   288.07s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =   288.07s         Checking existence of `SearchField (First Match)`
+    t =   307.33s         Capturing element debug description
+    t =   307.33s     Checking existence of `SearchField (First Match)`
+    t =   338.40s     Checking existence of `SearchField (First Match)` (retry 1)
+    t =   349.88s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   350.57s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   350.61s Tap SearchField (First Match)
+    t =   350.61s     Find the SearchField (First Match)
+    t =   351.72s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   351.73s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   351.87s     Check for interrupting elements affecting "Search Widgets" SearchField
+    t =   352.12s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   352.13s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   352.50s     Synthesize event
+    t =   359.61s Type 'DuoPlay' into "Search Widgets" SearchField
+    t =   359.61s     Find the "Search Widgets" SearchField
+    t =   363.21s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   363.23s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   364.95s     Check for interrupting elements affecting "dewey-search-field" SearchField
+    t =   366.81s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   366.82s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   366.84s     Synthesize event
+    t =   366.89s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =   367.99s             Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   368.02s             Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   368.04s         Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   369.39s         Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   370.16s         Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   370.96s         Find: Descendants matching type SearchField
+    t =   370.98s         Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   371.98s         Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   373.16s         Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   373.93s         Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   374.66s         Find: Descendants matching type SearchField
+    t =   374.69s         Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   375.51s         Failed: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: SearchField, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+Element debug description:
+Attributes: SearchField, 0x10dc78a00, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+Element subtree:
+ →SearchField, 0x10dc78a00, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+    Image, 0x10dc78d70, {{907.3, 80.0}, {22.0, 22.0}}, identifier: 'magnifyingglass', label: 'Search'
+Path to element:
+ →Application, 0x10db4aff0, pid: 4484, label: ' '
+  ↳Window, 0x10db4d2d0, {{0.0, 0.0}, {390.0, 844.0}}
+   ↳Other, 0x10db47d20, {{0.0, 0.0}, {390.0, 844.0}}
+    ↳Other, 0x10dc7a590, {{0.0, 0.0}, {390.0, 844.0}}, identifier: 'Home screen icons'
+     ↳Other, 0x10dc7a1c0, {{0.0, 0.0}, {390.0, 844.0}}
+      ↳Other, 0x10dc797b0, {{0.0, 0.0}, {390.0, 844.0}}
+       ↳Other, 0x10dc79e60, {{780.0, 0.0}, {390.0, 844.0}}
+        ↳Other, 0x10dc77570, {{780.0, 0.0}, {390.0, 844.0}}
+         ↳Other, 0x10dc77900, {{780.0, 0.0}, {390.0, 844.0}}
+          ↳Other, 0x10dc77fe0, {{780.0, 0.0}, {390.0, 139.0}}, identifier: 'dewey-search-bar'
+           ↳SearchField, 0x10dc78a00, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+Query chain:
+ →Find: Application 'com.apple.springboard'
+  Output: {
+    Application, 0x10dd56040, pid: 4484, label: ' '
+  }
+  ↪︎Find: Descendants matching type SearchField
+    Output: {
+      SearchField, 0x10db68940, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+      SearchField, 0x10db71380, {{26.0, 129.0}, {274.0, 36.0}}, label: 'Search Widgets', placeholderValue: 'Search Widgets'
+    }
+    ↪︎Find: First Match
+      Output: {
+        SearchField, 0x10de709c0, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+      }
+
+    t =   376.53s     Retrying `Type 'DuoPlay' into "Search Widgets" SearchField` (attempt #2)
+    t =   376.53s         Find the "dewey-search-field" SearchField
+    t =   377.09s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   377.10s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   377.14s         Check for interrupting elements affecting "dewey-search-field" SearchField
+    t =   377.40s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   377.40s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   377.42s         Synthesize event
+    t =   377.46s             Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =   377.87s                 Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   377.88s                 Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   377.90s             Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   378.88s             Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   379.49s             Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   380.04s             Find: Descendants matching type SearchField
+    t =   380.06s             Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   380.63s             Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   381.81s             Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   382.56s             Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   383.38s             Find: Descendants matching type SearchField
+    t =   383.40s             Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   384.09s             Failed: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: SearchField, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+Element debug description:
+Attributes: SearchField, 0x10de66dc0, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+Element subtree:
+ →SearchField, 0x10de66dc0, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+    Image, 0x10de66ee0, {{907.3, 80.0}, {22.0, 22.0}}, identifier: 'magnifyingglass', label: 'Search'
+Path to element:
+ →Application, 0x10de69a30, pid: 4484, label: ' '
+  ↳Window, 0x10de6aa30, {{0.0, 0.0}, {390.0, 844.0}}
+   ↳Other, 0x10de6adf0, {{0.0, 0.0}, {390.0, 844.0}}
+    ↳Other, 0x10de66870, {{0.0, 0.0}, {390.0, 844.0}}, identifier: 'Home screen icons'
+     ↳Other, 0x10de66630, {{0.0, 0.0}, {390.0, 844.0}}
+      ↳Other, 0x10de66750, {{0.0, 0.0}, {390.0, 844.0}}
+       ↳Other, 0x10de6ab50, {{780.0, 0.0}, {390.0, 844.0}}
+        ↳Other, 0x10de6ac70, {{780.0, 0.0}, {390.0, 844.0}}
+         ↳Other, 0x10de66b80, {{780.0, 0.0}, {390.0, 844.0}}
+          ↳Other, 0x10de66ca0, {{780.0, 0.0}, {390.0, 139.0}}, identifier: 'dewey-search-bar'
+           ↳SearchField, 0x10de66dc0, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+Query chain:
+ →Find: Application 'com.apple.springboard'
+  Output: {
+    Application, 0x10dd56040, pid: 4484, label: ' '
+  }
+  ↪︎Find: Descendants matching type SearchField
+    Output: {
+      SearchField, 0x10dc87cc0, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+      SearchField, 0x10dc90510, {{26.0, 129.0}, {274.0, 36.0}}, label: 'Search Widgets', placeholderValue: 'Search Widgets'
+    }
+    ↪︎Find: First Match
+      Output: {
+        SearchField, 0x10de81dd0, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+      }
+
+    t =   385.12s     Retrying `Type 'DuoPlay' into "Search Widgets" SearchField` (attempt #3)
+    t =   385.12s         Find the "dewey-search-field" SearchField
+    t =   385.76s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   385.77s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   385.82s         Check for interrupting elements affecting "dewey-search-field" SearchField
+    t =   386.10s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   386.10s Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   386.12s         Synthesize event
+    t =   386.16s             Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =   386.86s                 Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   386.87s                 Ignoring failure to get hierarchy for remote element in process 18344 (Error getting main window kAXErrorServerNotFound)
+    t =   386.89s             Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   387.75s             Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   388.40s             Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   389.11s             Find: Descendants matching type SearchField
+    t =   389.13s             Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   389.72s             Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   390.49s             Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   391.05s             Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   391.77s             Find: Descendants matching type SearchField
+    t =   391.79s             Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   392.54s             Failed: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: SearchField, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+Element debug description:
+Attributes: SearchField, 0x10dc65930, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+Element subtree:
+ →SearchField, 0x10dc65930, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+    Image, 0x10dc6f4f0, {{907.3, 80.0}, {22.0, 22.0}}, identifier: 'magnifyingglass', label: 'Search'
+Path to element:
+ →Application, 0x10dc77570, pid: 4484, label: ' '
+  ↳Window, 0x10dc786c0, {{0.0, 0.0}, {390.0, 844.0}}
+   ↳Other, 0x10dc75d70, {{0.0, 0.0}, {390.0, 844.0}}
+    ↳Other, 0x10dc94ce0, {{0.0, 0.0}, {390.0, 844.0}}, identifier: 'Home screen icons'
+     ↳Other, 0x10dc78350, {{0.0, 0.0}, {390.0, 844.0}}
+      ↳Other, 0x10dc65210, {{0.0, 0.0}, {390.0, 844.0}}
+       ↳Other, 0x10dc6c170, {{780.0, 0.0}, {390.0, 844.0}}
+        ↳Other, 0x10dc64e70, {{780.0, 0.0}, {390.0, 844.0}}
+         ↳Other, 0x10dc688d0, {{780.0, 0.0}, {390.0, 844.0}}
+          ↳Other, 0x10dc60d30, {{780.0, 0.0}, {390.0, 139.0}}, identifier: 'dewey-search-bar'
+           ↳SearchField, 0x10dc65930, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+Query chain:
+ →Find: Application 'com.apple.springboard'
+  Output: {
+    Application, 0x10dcaadb0, pid: 4484, label: ' '
+  }
+  ↪︎Find: Descendants matching type SearchField
+    Output: {
+      SearchField, 0x10dc90f40, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+      SearchField, 0x10dd7b1b0, {{26.0, 129.0}, {274.0, 36.0}}, label: 'Search Widgets', placeholderValue: 'Search Widgets'
+    }
+    ↪︎Find: First Match
+      Output: {
+        SearchField, 0x10dd8e380, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+      }
+
+    t =   392.57s     Requesting snapshot of accessibility hierarchy for app with pid 4484
+/Users/runner/work/MUSIC/MUSIC/App/Tests/WidgetTests.swift:97: error: -[DuoPlayTests.WidgetTests testWidget] : Failed to synthesize event: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: SearchField, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+Element debug description:
+Attributes: SearchField, 0x10dc65930, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+Element subtree:
+ →SearchField, 0x10dc65930, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+    Image, 0x10dc6f4f0, {{907.3, 80.0}, {22.0, 22.0}}, identifier: 'magnifyingglass', label: 'Search'
+Path to element:
+ →Application, 0x10dc77570, pid: 4484, label: ' '
+  ↳Window, 0x10dc786c0, {{0.0, 0.0}, {390.0, 844.0}}
+   ↳Other, 0x10dc75d70, {{0.0, 0.0}, {390.0, 844.0}}
+    ↳Other, 0x10dc94ce0, {{0.0, 0.0}, {390.0, 844.0}}, identifier: 'Home screen icons'
+     ↳Other, 0x10dc78350, {{0.0, 0.0}, {390.0, 844.0}}
+      ↳Other, 0x10dc65210, {{0.0, 0.0}, {390.0, 844.0}}
+       ↳Other, 0x10dc6c170, {{780.0, 0.0}, {390.0, 844.0}}
+        ↳Other, 0x10dc64e70, {{780.0, 0.0}, {390.0, 844.0}}
+         ↳Other, 0x10dc688d0, {{780.0, 0.0}, {390.0, 844.0}}
+          ↳Other, 0x10dc60d30, {{780.0, 0.0}, {390.0, 139.0}}, identifier: 'dewey-search-bar'
+           ↳SearchField, 0x10dc65930, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+Query chain:
+ →Find: Application 'com.apple.springboard'
+  Output: {
+    Application, 0x10dcaadb0, pid: 4484, label: ' '
+  }
+  ↪︎Find: Descendants matching type SearchField
+    Output: {
+      SearchField, 0x10dc90f40, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+      SearchField, 0x10dd7b1b0, {{26.0, 129.0}, {274.0, 36.0}}, label: 'Search Widgets', placeholderValue: 'Search Widgets'
+    }
+    ↪︎Find: First Match
+      Output: {
+        SearchField, 0x10dd8e380, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library', value: App Library
+      }
+
+    t =   467.61s Tear Down
+    t =   468.71s         Requesting snapshot of accessibility hierarchy for app with pid 4484
+    t =   473.04s         Requesting snapshot of accessibility hierarchy for app with pid 4484
+Test Case '-[DuoPlayTests.WidgetTests testWidget]' failed (483.981 seconds).
+Test Suite 'WidgetTests' failed at 2026-12-23 06:38:04.321.
+	 Executed 1 test, with 1 failure (0 unexpected) in 483.981 (483.984) seconds
+Test Suite 'DuoPlayTests.xctest' failed at 2026-12-23 06:38:04.323.
+	 Executed 1 test, with 1 failure (0 unexpected) in 483.981 (483.988) seconds
+Test Suite 'All tests' failed at 2026-12-23 06:38:04.325.
+	 Executed 1 test, with 1 failure (0 unexpected) in 483.981 (483.993) seconds
+2026-12-23 06:38:06.140 xcodebuild[7097:26421] [MT] IDETestOperationsObserverDebug: 803.223 elapsed -- Testing started completed.
+2026-12-23 06:38:06.143 xcodebuild[7097:26421] [MT] IDETestOperationsObserverDebug: 0.003 sec, +0.003 sec -- start
+2026-12-23 06:38:06.143 xcodebuild[7097:26421] [MT] IDETestOperationsObserverDebug: 803.223 sec, +803.220 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/MUSIC/MUSIC/build/Logs/Test/Test-DuoPlay-2026.12.23_06-24-40-+0000.xcresult
+
+Failing tests:
+	WidgetTests.testWidget()
+
+** TEST EXECUTE FAILED **
+
+Testing started

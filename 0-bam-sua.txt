@@ -1,0 +1,132 @@
+Attributes: Application, 0x10de58270, pid: 4484, label: ' '
+Element subtree:
+ →Application, 0x10de58270, pid: 4484, label: ' '
+    Window, 0x10de592d0, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x10de567b0, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x10de57a30, {{0.0, 0.0}, {390.0, 844.0}}
+        Other, 0x10de53030, {{0.0, 0.0}, {390.0, 844.0}}
+          Other, 0x10de56bd0, {{0.0, 0.0}, {390.0, 100.0}}
+        Other, 0x10de482c0, {{0.0, 0.0}, {390.0, 844.0}}, identifier: 'Home screen icons'
+          Other, 0x10de527d0, {{0.0, 0.0}, {390.0, 844.0}}
+            Other, 0x10de53c20, {{0.0, 0.0}, {390.0, 844.0}}
+              Other, 0x10de57e50, {{780.0, 0.0}, {390.0, 844.0}}
+                Other, 0x10de56390, {{780.0, 0.0}, {390.0, 844.0}}
+                  Other, 0x10de5a290, {{780.0, 0.0}, {390.0, 844.0}}
+                    Other, 0x10de54a80, {{780.0, 0.0}, {390.0, 139.0}}, identifier: 'dewey-search-bar'
+                      SearchField, 0x10dd49920, {{806.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library'
+                        Image, 0x10dd516c0, {{907.3, 80.0}, {22.0, 22.0}}, identifier: 'magnifyingglass', label: 'Search'
+                    Other, 0x10dd50220, {{780.0, 0.0}, {390.0, 844.0}}
+                      Other, 0x10dd4feb0, {{780.0, 0.0}, {390.0, 844.0}}
+                        Other, 0x10dd50570, {{780.0, 0.0}, {390.0, 844.0}}, identifier: 'dewey-pod-view'
+                          Other, 0x10dd4f440, {{780.0, 0.0}, {390.0, 844.0}}, identifier: 'dewey-pod-expanded'
+                  Other, 0x10dd4f0b0, {{780.0, 0.0}, {390.0, 844.0}}
+              Button, 0x10dd4e9b0, {{4.0, 2.0}, {92.0, 58.0}}, label: 'Edit'
+              Button, 0x10dd4d180, {{294.0, 2.0}, {92.0, 58.0}}, label: 'Done'
+              Icon, 0x10dd4e660, {{0.0, 0.0}, {0.0, 0.0}}
+                Icon, 0x10dd4d510, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Maps', label: 'Maps'
+                Icon, 0x10dd4dc10, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Calendar', label: 'Calendar'
+                Icon, 0x10dd4df80, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Calendar', label: 'Calendar', value: Wednesday, Decembe...
+                Icon, 0x10dd4e2f0, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Photos', label: 'Photos'
+                Icon, 0x10dd4c720, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Reminders', label: 'Reminders'
+                Icon, 0x10dd4cdf0, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'News', label: 'News'
+                Icon, 0x10dd4d8a0, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Maps', label: 'Maps'
+                Icon, 0x10dd4b240, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Health', label: 'Health'
+                Icon, 0x10dd4c390, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Wallet', label: 'Wallet'
+                Icon, 0x10dd4b900, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Settings', label: 'Settings'
+              Icon, 0x10dd4ca90, {{0.0, 0.0}, {0.0, 0.0}}
+                Icon, 0x10dd4bff0, {{28.0, 65.0}, {64.0, 86.7}}, identifier: 'Fitness', label: 'Fitness'
+                  Button, 0x10dd4bc90, {{19.1, 56.1}, {26.0, 26.0}}, identifier: 'DeleteButton'
+                Icon, 0x10dd4aed0, {{118.0, 65.0}, {64.0, 86.7}}, identifier: 'Watch', label: 'Watch'
+                  Button, 0x10dd4ab80, {{109.1, 56.1}, {26.0, 26.0}}, identifier: 'DeleteButton'
+                Icon, 0x10dd4b5a0, {{203.7, 65.0}, {72.3, 86.7}}, identifier: 'Contacts', label: 'Contacts'
+                  Button, 0x10db41380, {{199.1, 56.1}, {26.0, 26.0}}, identifier: 'DeleteButton'
+                Icon, 0x10de59630, {{298.0, 65.0}, {64.0, 86.7}}, identifier: 'Files', label: 'Files'
+                  Button, 0x10de59a50, {{289.1, 56.1}, {26.0, 26.0}}, identifier: 'DeleteButton'
+                Icon, 0x10de5dce0, {{27.7, 163.0}, {64.3, 86.7}}, identifier: 'Utilities', label: 'Utilities folder', value: 2 apps
+                  Icon, 0x10db417a0, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Passwords', label: 'Passwords'
+                  Icon, 0x10dd49cc0, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Shortcuts', label: 'Shortcuts'
+                Icon, 0x10dd4a810, {{99.7, 163.0}, {100.0, 86.7}}, identifier: 'DuoPlayTests-Runner', label: 'DuoPlayTests-Runner'
+                  Button, 0x10dd49590, {{109.1, 154.1}, {26.0, 26.0}}, identifier: 'DeleteButton'
+                Icon, 0x10dd48e80, {{206.0, 163.0}, {67.7, 86.7}}, identifier: 'DuoPlay', label: 'DuoPlay'
+                  Button, 0x10dd49200, {{199.1, 154.1}, {26.0, 26.0}}, identifier: 'DeleteButton'
+              Icon, 0x10dd48b00, {{0.0, 0.0}, {0.0, 0.0}}
+              Other, 0x10dd47760, {{156.8, 688.3}, {76.4, 29.4}}, identifier: 'spotlight-pill', value: Page 2 of 3
+                PageIndicator, 0x10dd47ae0, {{156.0, 688.0}, {78.0, 35.0}}, identifier: 'Page control', value: Page 2 of 3
+                Other, 0x10dd473d0, {{156.8, 688.3}, {76.4, 29.4}}, identifier: 'spotlight-pill'
+                  Other, 0x10dd44b80, {{156.8, 688.3}, {76.4, 29.4}}
+                    Image, 0x10dd44f00, {{168.2, 697.4}, {11.1, 10.5}}, identifier: 'magnifyingglass', label: 'Search'
+                    StaticText, 0x10dd46cd0, {{182.3, 695.8}, {39.5, 14.0}}, label: 'Search'
+              Other, 0x10dd429b0, {{0.0, 736.0}, {390.0, 108.0}}
+                Other, 0x10dd3fc90, {{0.0, 736.0}, {390.0, 96.0}}, label: 'Dock'
+                  Icon, 0x10dd41bf0, {{118.0, 752.0}, {64.0, 64.0}}, identifier: 'Safari', label: 'Safari'
+                    Button, 0x10dd3f930, {{109.1, 743.1}, {26.0, 26.0}}, identifier: 'DeleteButton'
+                  Icon, 0x10dd41f50, {{208.0, 752.0}, {64.0, 64.0}}, identifier: 'Messages', label: 'Messages'
+                    Button, 0x10dd422e0, {{199.1, 743.1}, {26.0, 26.0}}, identifier: 'DeleteButton'
+                Other, 0x10dc67e40, {{12.0, 736.0}, {366.0, 96.0}}
+        Other, 0x10dc6a760, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x10dc6ae20, {{0.0, 0.0}, {390.0, 844.0}}
+        Other, 0x10dc6a080, {{0.0, 0.0}, {390.0, 844.0}}
+        Other, 0x10dc7ac20, {{0.0, 0.0}, {390.0, 844.0}}
+          Other, 0x10dd3d640, {{8.0, 64.0}, {250.0, 131.7}}
+            Other, 0x10db42220, {{8.0, 64.0}, {250.0, 131.7}}
+              Image, 0x10db42340, {{-142.0, -86.0}, {550.0, 431.7}}
+              Other, 0x10db42460, {{8.0, 64.0}, {250.0, 131.7}}
+                Other, 0x10db42580, {{8.0, 64.0}, {250.0, 131.7}}
+                  Other, 0x10de5de00, {{8.0, 64.0}, {250.0, 131.7}}
+                CollectionView, 0x10de5df20, {{8.0, 64.0}, {250.0, 844.0}}
+                  Cell, 0x10de5e040, {{8.0, 64.0}, {250.0, 43.7}}
+                    Button, 0x10de5e160, {{8.0, 64.0}, {250.0, 43.7}}, label: 'Add Widget'
+                      Image, 0x10de5e280, {{220.0, 74.3}, {22.7, 20.7}}, identifier: 'widget.small.badge.plus', label: 'widget.small.badge.plus'
+                  Other, 0x10de5e3a0, {{8.0, 107.7}, {250.0, 0.3}}
+                    Other, 0x10de5cc90, {{8.0, 107.7}, {250.0, 0.3}}
+                      Other, 0x10de5cdb0, {{8.0, 107.7}, {250.0, 0.3}}
+                  Cell, 0x10de5ced0, {{8.0, 108.0}, {250.0, 43.7}}
+                    Button, 0x10de5cff0, {{8.0, 108.0}, {250.0, 43.7}}, label: 'Customize'
+                      Image, 0x10de5d110, {{220.7, 120.0}, {18.0, 24.0}}, identifier: 'apps.iphone.badge.paintbrush', label: 'apps.iphone.badge.paintbrush'
+                  Other, 0x10de5d230, {{8.0, 151.7}, {250.0, 0.3}}
+                    Other, 0x10de5d350, {{8.0, 151.7}, {250.0, 0.3}}
+                      Other, 0x10de55130, {{8.0, 151.7}, {250.0, 0.3}}
+                  Cell, 0x10de55250, {{8.0, 152.0}, {250.0, 43.7}}
+                    Button, 0x10de55370, {{8.0, 152.0}, {250.0, 43.7}}, label: 'Edit Pages'
+                      Image, 0x10de55490, {{220.7, 161.7}, {19.0, 23.3}}, identifier: 'apps.iphone.on.rectangle.portrait', label: 'apps.iphone.on.rectangle.portrait'
+                  Other, 0x10de555b0, {{225.0, 75.0}, {30.0, 109.7}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x10de556d0, {{252.0, 78.0}, {3.0, 103.7}}
+                  Other, 0x10de557f0, {{8.0, 151.7}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x10de55910, {{11.0, 178.7}, {244.0, 3.0}}
+                  Other, 0x10de55a30, {{225.0, 75.0}, {30.0, 109.7}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x10de55b50, {{252.0, 78.0}, {3.0, 103.7}}
+                  Other, 0x10de55c70, {{8.0, 151.7}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x10dd3f590, {{11.0, 178.7}, {244.0, 3.0}}
+    Window, 0x10dd42d00, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x10dd42650, {{0.0, 0.0}, {390.0, 844.0}}
+    Window (Main), 0x10dd2f580, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x10dd3eb50, {{0.0, 0.0}, {390.0, 844.0}}
+        Other, 0x10dd3e7e0, {{0.0, 0.0}, {390.0, 844.0}}
+          Other, 0x10dd2a230, {{0.0, 0.0}, {390.0, 844.0}}
+            Other, 0x10dd3d9c0, {{0.0, 0.0}, {390.0, 844.0}}
+              Other, 0x10dd31fe0, {{0.0, 0.0}, {390.0, 844.0}}
+              Other, 0x10dd44480, {{0.0, 0.0}, {390.0, 844.0}}
+              Other, 0x10dd3d2b0, {{0.0, 0.0}, {390.0, 844.0}}
+              Other, 0x10dd45a30, {{0.0, 0.0}, {390.0, 844.0}}
+              Other, 0x10dd2a590, {{0.0, 0.0}, {390.0, 844.0}}
+              Other, 0x10dd32360, {{0.0, 0.0}, {390.0, 844.0}}
+        Other, 0x10dd43810, {{0.0, 0.0}, {390.0, 844.0}}
+    Window, 0x10dd440f0, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x10dd44800, {{0.0, 0.0}, {390.0, 844.0}}
+        Other, 0x10dd340d0, {{0.0, 0.0}, {390.0, 844.0}}
+    Window, 0x10dd3e470, {{0.0, 0.0}, {130.0, 281.3}}
+      Other, 0x10dd3e0f0, {{0.0, 0.0}, {130.0, 281.3}}
+        Other, 0x10dd3dd50, {{0.0, 0.0}, {130.0, 281.3}}
+    Window, 0x10dd46950, {{0.0, 0.0}, {390.0, 844.0}}
+      StatusBar, 0x10dd465c0, {{0.0, 0.0}, {390.0, 47.0}}
+    Window, 0x10dd47040, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x10dd47e60, {{0.0, 0.0}, {390.0, 844.0}}
+    Window, 0x10dd481f0, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x10dd544e0, {{0.0, 0.0}, {390.0, 844.0}}
+Path to element:
+ →Application, 0x10de58270, pid: 4484, label: ' '
+Query chain:
+ →Find: Application 'com.apple.springboard'
+  Output: {
+    Application, 0x10dd528b0, pid: 4484, label: ' '
+  }
