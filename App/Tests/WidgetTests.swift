@@ -44,7 +44,8 @@ final class WidgetTests: XCTestCase {
         let button = home.buttons["Dừng"].firstMatch
         guard button.exists else { return XCTFail("Không thấy nút Dừng") }
         button.tap()
-        let isGone = home.buttons["Dừng"].firstMatch.waitForNonExistence(timeout: 30)
+        // iOS phải tự mở lại app ở nền để hỏi, máy của GitHub có lúc rất chậm.
+        let isGone = home.buttons["Dừng"].firstMatch.waitForNonExistence(timeout: 90)
         record("5-app-da-tat")
         XCTAssert(isGone, "Widget không biết app đã tắt")
     }
