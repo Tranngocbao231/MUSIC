@@ -68,7 +68,7 @@ struct MusicProvider: TimelineProvider {
         if track.isPlaying && track.duration <= 0 { return [open] } // phát trực tiếp: không biết khi nào hết
 
         // iOS có thể tắt app mà không báo. Quá hạn này mà app im lặng thì coi như nó đã đóng.
-        let remaining = track.isPlaying ? track.duration - track.position + 120 : 15 * 60
+        let remaining = track.isPlaying ? track.duration - track.position + 120 : WidgetChannel.longestPause
         closed.date = max(now.updatedAt.addingTimeInterval(remaining), Date.now.addingTimeInterval(1))
         return [open, closed]
     }
