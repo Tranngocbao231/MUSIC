@@ -85,7 +85,9 @@ Swift, GitHub tự build và tạo bản phát hành.
   có thể không trộn được.
 - Hai bên dùng chung đăng nhập. Phát bên này thì bên kia tự dừng.
 - Vuốt về màn hình chính là video tự thành cửa sổ nổi. Nhạc thì phát nền.
-- Tạm dừng nhạc khi app ở nền: app thức thêm 2 giờ để bấm phát ở màn hình khoá hoặc widget là chạy tiếp. Quá 2 giờ, hoặc
+- Chọn bài thì chỉ đổi bài, vẫn ở nguyên trang đang xem. Muốn mở trang bài hát thì chạm vào thanh nhạc nhỏ phía dưới.
+- Màn hình khoá và Trung tâm điều khiển có nút **bài trước / bài sau** thay cho tua 10 giây, cả nhạc lẫn video.
+- Tạm dừng nhạc hoặc video khi app ở nền: app thức thêm 2 giờ để bấm phát ở màn hình khoá hoặc widget là chạy tiếp. Quá 2 giờ, hoặc
   vuốt tắt hẳn app, thì phải mở lại app.
 - **Cài đặt** trong app hiện ngày chữ ký hết hạn.
 
@@ -96,12 +98,19 @@ Khi xem video:
 | Chạm | Hiện hoặc ẩn các nút |
 | Chạm đúp bên trái / bên phải | Lùi / tới 10 giây, chạm thêm thì cộng dồn |
 | Giữ | Chạy 2x, thả ra về tốc độ cũ |
+| Kéo trên thanh thời gian | Tua tới lui từ chỗ đang xem, không cần chạm đúng chấm đỏ. Chạm một cái thì nhảy tới chỗ đó |
+| Kéo ngang trên hình | Tua, cả bề ngang là 2 phút (video trên 20 phút thì nhiều hơn) |
+| Toàn màn hình: kéo dọc bên trái / bên phải | Độ sáng / âm lượng |
+| Toàn màn hình: kéo lên ở giữa, hoặc kéo nút **Video khác** lên | Mở hàng video gợi ý, kéo xuống để cất |
+| Toàn màn hình: kéo xuống ở giữa | Thoát toàn màn hình |
 | Kéo xuống (cầm dọc) | Thu nhỏ về góc dưới bên phải, trang chủ vẫn ở chỗ đang xem |
 | Chạm hoặc kéo khung nhỏ lên | Mở lại |
 | Vuốt khung nhỏ sang ngang hoặc xuống | Đóng video |
-| Xoay máy, vuốt lên, hoặc nút ⤢ | Toàn màn hình |
+| Xoay máy, vuốt lên (cầm dọc), hoặc nút ⤢ | Toàn màn hình |
 | Chụm hai ngón khi toàn màn hình | Phóng đầy màn hình |
 | Nút răng cưa trên video | Chất lượng, tốc độ, phụ đề, lặp lại, hẹn giờ tắt |
+
+Kéo ngang và kéo dọc tắt được ở mục **Cử chỉ khi xem video** trong Cài đặt, tắt rồi thì trở về như cũ.
 
 Video xoay theo tay cầm kể cả khi iPhone đang khoá xoay. Nếu hay nằm xem thì tắt **Tự xoay ngang khi xem video**
 trong Cài đặt. Truyền lên TV (Cast) và tải video về máy không có trong app.
