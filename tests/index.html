@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>Kiểm thử duoplay.user.js</title>
+<style>body { font: 16px system-ui; margin: 24px } .fail { color: #c00 } .pass { color: #080 }</style>
+<script>
+  // Giả lập phần app iOS và trạng thái ẩn/hiện của trang, trước khi nạp script.
+  window.fake = { hidden: false, messages: [] };
+  Object.defineProperty(Document.prototype, 'hidden', { configurable: true, get: () => fake.hidden });
+  window.webkit = { messageHandlers: { duoplay: { postMessage: (m) => fake.messages.push(m) } } };
+</script>
+<script src="/App/Resources/duoplay.user.js"></script>
+<script>
+  // Cùng cách trang YouTube khai báo dữ liệu trình phát.
+  var ytInitialPlayerResponse = { adPlacements: [1], adSlots: [1], videoDetails: { videoId: 'abc' } };
+</script>
+<h1>Kiểm thử duoplay.user.js</h1>
+<div id="movie_player" class="html5-video-player"><video id="v" playsinline></video></div>
+<ad-slot-renderer id="slot">quảng cáo</ad-slot-renderer>
+<ol id="out"></ol>
+<script>
+  const video = document.getElementById('v');
+  const player = document.getElementById('movie_player');
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function check(name, ok) {
+    const li = document.createElement('li');
+    li.className = ok ? 'pass' : 'fail';
+    li.textContent = `${ok ? 'ĐẠT' : 'LỖI'}: ${name}`;
+    document.getElementById('out').append(li);
+  }
+
+  // Tạo file WAV im lặng để có media thật mà không cần tải gì.
+  function silentWav(seconds) {
+    const rate = 8000, size = rate * seconds, view = new DataView(new ArrayBuffer(44 + size));
+    const text = (at, s) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+    text(0, 'RIFF'); view.setUint32(4, 36 + size, true); text(8, 'WAVEfmt ');
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, rate, true); view.setUint32(28, rate, true);
+    view.setUint16(32, 1, true); view.setUint16(34, 8, true); text(36, 'data');
+    view.setUint32(40, size, true);
+    for (let i = 0; i < size; i++) view.setUint8(44 + i, 128);
+    return URL.createObjectURL(new Blob([view], { type: 'audio/wav' }));
+  }
+
+  // Dừng như hệ điều hành: không đi qua hàm pause() mà trang gọi.
+  const cleanPause = (() => {
+    const frame = document.createElement('iframe');
+    document.body.append(frame);
+    return frame.contentWindow.HTMLMediaElement.prototype.pause;
+  })();
+  const setHidden = (value) => {
+    fake.hidden = value;
+    document.dispatchEvent(new Event('visibilitychange', { bubbles: true }));
+  };
+
+  async function runTests() {
+    document.getElementById('out').replaceChildren();
+
+    check('ytInitialPlayerResponse bị gỡ quảng cáo, giữ thông tin video',
+      !('adPlacements' in ytInitialPlayerResponse) && ytInitialPlayerResponse.videoDetails.videoId === 'abc');
+    const nested = JSON.parse('[{"playerResponse":{"playerAds":[1],"streamingData":{"a":1}}}]');
+    check('JSON.parse gỡ quảng cáo lồng bên trong',
+      !('playerAds' in nested[0].playerResponse) && nested[0].playerResponse.streamingData.a === 1);
+    check('JSON.parse giữ nguyên dữ liệu thường và reviver',
+      JSON.parse('null') === null && JSON.parse('5') === 5 && JSON.parse('{"a":1}', (k, v) => k ? v + 1 : v).a === 2);
+    const response = await new Response('{"adSlots":[1],"ok":true}').json();
+    check('Response.json gỡ quảng cáo', !('adSlots' in response) && response.ok);
+    check('Ô quảng cáo bị ẩn', getComputedStyle(document.getElementById('slot')).display === 'none');
+
+    // Trong Safari script có thể tới sau khi trang đã chạy, và không có cầu nối của app.
+    const late = document.createElement('iframe');
+    late.srcdoc = '<body><script>var ytInitialPlayerResponse = { adSlots: [1], ok: 1 }<\/script>'
+      + '<script src="/App/Resources/duoplay.user.js"><\/script>';
+    await new Promise((r) => { late.onload = r; document.body.append(late); });
+    const lateWindow = late.contentWindow;
+    check('Nạp trễ: script vẫn chạy và gỡ quảng cáo',
+      !!lateWindow.__duoplay && !('adSlots' in lateWindow.ytInitialPlayerResponse));
+    check('Safari: hiện 2 nút nổi',
+      lateWindow.document.getElementById('duoplay-controls')?.shadowRoot.querySelectorAll('button').length === 2);
+    late.remove();
+
+    // Thanh phát giả, đổi thuộc tính giống YouTube Music.
+    const bar = document.createElement('ytmusic-player-bar');
+    bar.setAttribute('repeat-mode', 'NONE');
+    bar.onShuffleButtonClick = () => bar.toggleAttribute('shuffle-on');
+    bar.onRepeatButtonClick = () => bar.setAttribute('repeat-mode',
+      { NONE: 'ALL', ALL: 'ONE', ONE: 'NONE' }[bar.getAttribute('repeat-mode')]);
+    document.body.append(bar);
+    fake.messages.length = 0;
+    __duoplay.toggleShuffle(); await sleep(20);
+    __duoplay.toggleShuffle(); await sleep(20);
+    check('Trộn bài: bật rồi tắt, app được báo', fake.messages.join() === 'shuffle:on,shuffle:off');
+    fake.messages.length = 0;
+    for (let i = 0; i < 3; i++) { __duoplay.cycleRepeat(); await sleep(20); }
+    check('Lặp lại: tất cả, một bài, tắt', fake.messages.join() === 'repeat:ALL,repeat:ONE,repeat:NONE');
+    bar.remove();
+    __duoplay.toggleShuffle();
+    check('Chưa có thanh phát: bấm trộn không gây lỗi', true);
+
+    let leaked = false;
+    document.addEventListener('visibilitychange', () => { leaked = true; });
+    setHidden(true); setHidden(false);
+    check('Trang không biết mình bị ẩn', !leaked && document.hidden === false && document.visibilityState === 'visible');
+
+    video.src = silentWav(30);
+    await video.play();
+    await sleep(100);
+    check('Báo cho app khi bắt đầu phát', fake.messages.includes('playing'));
+
+    setHidden(true); cleanPause.call(video); await sleep(400);
+    check('iOS dừng khi vào nền: tự phát lại', !video.paused);
+    setHidden(false);
+
+    cleanPause.call(video); await sleep(20); setHidden(true); await sleep(300);
+    check('iOS dừng ngay trước khi ẩn: tự phát lại', !video.paused);
+
+    video.pause(); await sleep(400); __duoplay.keepPlaying(); await sleep(100);
+    check('Người dùng bấm dừng: không tự phát lại', video.paused);
+    setHidden(false);
+
+    await video.play(); setHidden(true); await sleep(4300);
+    cleanPause.call(video); await sleep(400);
+    check('Dừng từ màn hình khoá sau vài giây: vẫn dừng', video.paused);
+    setHidden(false);
+
+    player.getPlayerResponse = () => ({ videoDetails: { lengthSeconds: '200' } });
+    video.currentTime = 1; await video.play(); player.classList.add('ad-showing'); await sleep(700);
+    check('Quảng cáo lọt vào: tắt tiếng và tua tới cuối', video.muted && video.currentTime > 29);
+    player.classList.remove('ad-showing');
+    video.currentTime = 0; await video.play(); await sleep(500);
+    check('Hết quảng cáo: bật lại tiếng', !video.muted);
+
+    player.getPlayerResponse = () => ({ videoDetails: { lengthSeconds: '30' } });
+    video.currentTime = 1; player.classList.add('ad-showing'); await sleep(700);
+    check('Không tua nhầm video chính', video.currentTime < 5 && !video.muted);
+    player.classList.remove('ad-showing');
+    video.pause();
+
+    const failed = document.querySelectorAll('.fail').length;
+    const total = document.querySelectorAll('#out li').length;
+    return `${total - failed}/${total} đạt`;
+  }
+</script>
+<button onclick="runTests()">Chạy kiểm thử</button>
+</html>

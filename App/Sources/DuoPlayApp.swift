@@ -1,0 +1,20 @@
+import AVFoundation
+import SwiftUI
+
+@main
+struct DuoPlayApp: App {
+    @StateObject private var model = PlayerModel()
+
+    init() {
+        // Cho phép phát khi khoá màn hình và khi gạt nút im lặng.
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .environmentObject(model)
+                .preferredColorScheme(.dark)
+        }
+    }
+}

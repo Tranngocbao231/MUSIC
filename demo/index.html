@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>DuoPlay: ảnh mô phỏng</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 846px; padding: 24px 32px; background: #e9edf2; color: #101830; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
+  header { display: flex; align-items: baseline; gap: 14px; margin-bottom: 20px; }
+  h1 { font-size: 24px; }
+  header p { color: #56607a; }
+  main { display: grid; grid-template-columns: 290px 290px; justify-content: space-between; zoom: 1.28; margin-bottom: 20px; }
+  body:has(main:target) main:not(:target) { display: none; }
+  figcaption { margin-top: 12px; text-align: center; font-weight: 600; }
+  html { scrollbar-width: none; }
+  main { scroll-margin-top: 400px; }
+  .phone { position: relative; height: 610px; border: 9px solid #0a0d16; border-radius: 44px; overflow: hidden; background: #000; color: #fff; display: flex; flex-direction: column; }
+  .status { height: 38px; padding: 11px 24px 0; display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; flex: none; }
+  .web { flex: 1; overflow: hidden; background: #0d111c; }
+  .bar { height: 48px; padding: 0 6px; display: flex; align-items: center; background: #000; flex: none; margin-bottom: 14px; }
+  .tab { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 11px; border-radius: 17px; color: #8d93a1; font-size: 13px; font-weight: 600; }
+  .tab.on { background: rgba(43, 197, 184, .28); color: #fff; }
+  .icons { margin-left: auto; display: flex; gap: 14px; padding-right: 8px; }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+  .scene { position: relative; background: linear-gradient(#27406e, #e08a5b 62%, #f5c98a); overflow: hidden; }
+  .scene i { position: absolute; border-radius: 50%; }
+  .sun { width: 17%; aspect-ratio: 1; left: 62%; top: 30%; background: #ffe9b8; }
+  .hill1 { width: 95%; height: 90%; left: -25%; top: 62%; background: #1f4a52; }
+  .hill2 { width: 100%; height: 90%; left: 35%; top: 70%; background: #143138; }
+  .line { height: 9px; border-radius: 5px; background: #2a3145; }
+  .card { display: grid; grid-template-columns: 100px 1fr; gap: 10px; padding: 0 12px; margin-top: 14px; }
+  .thumb { height: 58px; border-radius: 8px; }
+  .home { flex: 1; padding: 20px 22px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; align-content: start; }
+  .home b { aspect-ratio: 1; border-radius: 12px; background: rgba(255, 255, 255, .2); }
+  .home img { width: 100%; border-radius: 12px; display: block; }
+  .pip { position: absolute; right: 14px; bottom: 92px; width: 200px; height: 113px; border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, .5); }
+  .pip svg { position: absolute; color: #fff; }
+  .form { flex: 1; background: #1c1c1e; padding: 0 14px; }
+  .form h2 { font-size: 15px; text-align: center; padding: 14px 0 18px; position: relative; }
+  .form h2 span { position: absolute; right: 2px; color: #2bc5b8; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #2c2c2e; border-radius: 11px; padding: 11px 13px; font-size: 12.5px; }
+  .form small { display: block; color: #98989f; font-size: 11.5px; padding: 6px 12px 18px; }
+  .switch { width: 42px; height: 26px; border-radius: 13px; background: #34c759; position: relative; flex: none; }
+  .switch::after { content: ""; position: absolute; width: 22px; height: 22px; right: 2px; top: 2px; border-radius: 50%; background: #fff; }
+</style>
+
+<svg style="display:none">
+  <symbol id="video" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></symbol>
+  <symbol id="music" viewBox="0 0 24 24"><circle cx="8" cy="18" r="3" fill="currentColor"/><path d="M11 18V4l7 3"/></symbol>
+  <symbol id="swap" viewBox="0 0 24 24"><path d="M4 8h16M16 4l4 4-4 4M20 16H4M8 12l-4 4 4 4"/></symbol>
+  <symbol id="pip" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="12" y="12" width="7" height="5" rx="1" fill="currentColor"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<header><h1>DuoPlay</h1><p>Ảnh mô phỏng giao diện, chưa phải ảnh chụp từ iPhone. Nội dung trong trang chỉ để minh hoạ.</p></header>
+<main id="phat">
+  <figure>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>5G</span></div>
+      <div class="web">
+        <div class="scene" style="height:153px"><i class="sun"></i><i class="hill1"></i><i class="hill2"></i></div>
+        <div style="padding:12px 12px 2px"><strong>Bình minh trên hồ</strong><div class="line" style="width:55%;margin-top:9px"></div></div>
+        <div class="card"><div class="thumb" style="background:linear-gradient(135deg,#355c7d,#c06c84)"></div><div><div class="line"></div><div class="line" style="width:60%;margin-top:9px"></div></div></div>
+        <div class="card"><div class="thumb" style="background:linear-gradient(135deg,#11998e,#7ad9a0)"></div><div><div class="line"></div><div class="line" style="width:45%;margin-top:9px"></div></div></div>
+        <div class="card"><div class="thumb" style="background:linear-gradient(135deg,#514a9d,#24c6dc)"></div><div><div class="line"></div><div class="line" style="width:70%;margin-top:9px"></div></div></div>
+        <div class="card"><div class="thumb" style="background:linear-gradient(135deg,#b06b3a,#f0c27b)"></div><div><div class="line"></div><div class="line" style="width:50%;margin-top:9px"></div></div></div>
+      </div>
+      <div class="bar"><span class="tab on"><svg><use href="#video"/></svg>Video</span><span class="tab"><svg><use href="#music"/></svg>Nhạc</span><span class="icons"><svg><use href="#swap"/></svg><svg><use href="#pip"/></svg><svg><use href="#gear"/></svg></span></div>
+    </div>
+    <figcaption>1. Tab Video</figcaption>
+  </figure>
+
+  <figure>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>5G</span></div>
+      <div class="web" style="padding:34px 30px;background:linear-gradient(#2a2350,#0d111c 75%)">
+        <div style="aspect-ratio:1;border-radius:14px;background:radial-gradient(circle at 50% 50%,#101830 0 9%,#ffb347 9.5% 24%,#2bc5b8 24.5% 48%,#3b3470 48.5%)"></div>
+        <strong style="display:block;font-size:18px;margin-top:22px">Mưa đêm</strong>
+        <span style="color:#a7adbd">Bản piano minh hoạ</span>
+        <div class="line" style="height:4px;margin-top:22px;background:linear-gradient(90deg,#fff 38%,#454c62 38%)"></div>
+        <div style="display:flex;justify-content:space-between;color:#a7adbd;font-size:11px;margin-top:6px"><span>1:32</span><span>4:05</span></div>
+        <div style="display:grid;place-items:center;width:56px;height:56px;margin:14px auto 0;border-radius:50%;background:#fff;color:#101830"><svg style="width:24px;height:24px"><use href="#pause"/></svg></div>
+      </div>
+      <div class="bar"><span class="tab"><svg><use href="#video"/></svg>Video</span><span class="tab on"><svg><use href="#music"/></svg>Nhạc</span><span class="icons"><svg><use href="#swap"/></svg><svg><use href="#pip"/></svg><svg><use href="#gear"/></svg></span></div>
+    </div>
+    <figcaption>2. Tab Nhạc</figcaption>
+  </figure>
+</main>
+<main id="nen">
+  <figure>
+    <div class="phone" style="background:linear-gradient(160deg,#1c3b57,#4c3a78 60%,#a4587a)">
+      <div class="status"><span>9:41</span><span>5G</span></div>
+      <div class="home"><b></b><b></b><b></b><b></b><b></b><img src="../App/Assets.xcassets/AppIcon.appiconset/icon.png" alt="Biểu tượng DuoPlay"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+      <div class="scene pip"><i class="sun"></i><i class="hill1"></i><i class="hill2"></i><svg style="left:9px;top:9px;width:16px"><use href="#close"/></svg><svg style="left:88px;top:44px;width:24px;height:24px"><use href="#pause"/></svg></div>
+    </div>
+    <figcaption>3. Thoát ra: tự thành cửa sổ nổi</figcaption>
+  </figure>
+
+  <figure>
+    <div class="phone" style="background:#1c1c1e">
+      <div class="status"><span>9:41</span><span>5G</span></div>
+      <div class="form">
+        <h2>Cài đặt<span>Xong</span></h2>
+        <div class="row">Chặn quảng cáo<span class="switch"></span></div>
+        <small>Đổi mục này sẽ tải lại trang. Nếu video không chạy, tắt thử để biết có phải do bộ lọc.</small>
+        <div class="row">Tự bật cửa sổ nổi khi thoát ra<span class="switch"></span></div>
+        <small>Tắt mục này nếu chỉ muốn nghe tiếng khi khoá màn hình hoặc dùng app khác.</small>
+        <div class="row">Chữ ký hết hạn<span style="color:#98989f">23 thg 12, 2027</span></div>
+        <small>Làm mới hoặc cài đè trước ngày này. Cài đè không làm mất đăng nhập.</small>
+      </div>
+    </div>
+    <figcaption>4. Cài đặt</figcaption>
+  </figure>
+</main>
+</html>
