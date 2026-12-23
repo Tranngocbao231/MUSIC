@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        phan: [widget, lenh, doi-chung]
+        phan: [widget, lenh, avplayer, doi-chung]
     # Không dùng macos-15 (chip Apple): GitHub hay hết loại máy đó.
     runs-on: macos-15-intel
     timeout-minutes: 30
