@@ -294,7 +294,7 @@
   function autoPiP() {
     const video = currentVideo();
     if (!video || video.paused || video.muted || video.webkitPresentationMode !== 'inline') return false;
-    if (!video.videoWidth) return false; // bài chỉ có tiếng: không có gì để đưa vào cửa sổ
+    if (!video.videoWidth || audioMode === 'lowest') return false; // chỉ nghe: không có gì để đưa vào cửa sổ
     autoEntered = enterPiP();
     return autoEntered;
   }
