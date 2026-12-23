@@ -1,14 +1,17 @@
 name: Chạy thử trên iPhone 12 giả lập
 
-# Đặt widget thật lên màn hình chính của iPhone 12 giả lập (iOS 18.5), phát một trang nhạc giả rồi bấm
-# từng nút trên widget (App/Tests). Chạy trên hai loại máy cùng lúc vì máy của GitHub lúc nhanh lúc chậm. Ảnh chụp và
-# nhật ký nằm ở nhánh `anh-chup-intel` và `anh-chup-arm`, mỗi lần chạy thay bằng bộ mới.
+# Ba phần chạy trên ba máy cùng lúc, mỗi phần một iPhone 12 giả lập (iOS 18.5) phát một trang nhạc giả:
+#   widget     đặt widget thật lên màn hình chính rồi bấm từng nút (App/Tests)
+#   lenh       gửi thẳng từng lệnh lúc app nằm nền, và tạm dừng lâu rồi phát lại (tests/lenh_nen.py)
+#   doi-chung  như trên nhưng tắt phần giữ app thức, kèm thử thẻ <audio> với ManagedMediaSource
+# Ảnh chụp và nhật ký nằm ở nhánh `anh-chup-<tên phần>`, mỗi lần chạy thay bằng bộ mới.
 on:
   push:
     branches: [main]
     paths:
       - 'App/**'
       - 'project.yml'
+      - 'tests/lenh_nen.py'
       - '.github/workflows/kiem-thu.yml'
   workflow_dispatch:
 
@@ -24,12 +27,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - may: macos-15-intel
-            nhanh: anh-chup-intel
-          - may: macos-15
-            nhanh: anh-chup-arm
-    runs-on: ${{ matrix.may }}
+        phan: [widget, lenh, doi-chung]
+    # Không dùng macos-15 (chip Apple): GitHub hay hết loại máy đó.
+    runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -57,51 +57,20 @@ jobs:
           echo "DEVICE=$device" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$device" -b
 
-      # Gửi lệnh thẳng vào cổng mà widget dùng, lúc app nằm nền. Máy giả lập dùng chung mạng với máy Mac.
-      - name: Thử lệnh Dừng, Phát, Bài tiếp theo
+      - name: Thử lệnh lúc app nằm nền
+        if: matrix.phan != 'widget'
         shell: bash
         run: |
           xcrun simctl install "$DEVICE" build/Build/Products/Debug-iphonesimulator/DuoPlay.app
-          xcrun simctl launch "$DEVICE" com.duoplay.app --demo
-          python3 - <<'PY' 2>&1 | tee ket-qua/lenh-truc-tiep.txt
-          import json, os, socket, subprocess, sys, time
-
-          def ask(word):
-              with socket.create_connection(("127.0.0.1", 47823), timeout=20) as link:
-                  link.sendall(word.encode())
-                  data = b""
-                  while chunk := link.recv(1 << 16):
-                      data += chunk
-              track = json.loads(data)["track"]
-              return track["title"], track["isPlaying"]
-
-          def expect(name, wanted, seconds=20):
-              end, seen = time.time() + seconds, None
-              while time.time() < end:
-                  try:
-                      seen = ask("now")
-                  except (OSError, ValueError) as error:
-                      seen = repr(error)
-                  if seen == wanted:
-                      print("ĐẠT", name, seen, flush=True)
-                      return
-                  time.sleep(1)
-              sys.exit(f"HỎNG {name}: cần {wanted}, nhận {seen}")
-
-          expect("mở app", ("Bài thử số 1", True), 90)
-          subprocess.run(["xcrun", "simctl", "launch", os.environ["DEVICE"], "com.apple.Preferences"], check=True)
-          time.sleep(5)
-          expect("app nằm nền", ("Bài thử số 1", True))
-          for name, word, wanted in [("Dừng", "toggle", ("Bài thử số 1", False)),
-                                     ("Phát", "toggle", ("Bài thử số 1", True)),
-                                     ("Bài tiếp theo", "next", ("Bài thử số 2", True)),
-                                     ("Bài trước", "previous", ("Bài thử số 1", True))]:
-              print("trả lời ngay:", ask(word), flush=True)
-              expect(name, wanted)
-          PY
+          if [ ${{ matrix.phan }} = doi-chung ]; then
+            xcrun simctl launch "$DEVICE" com.duoplay.app --demo-mms # kết quả nằm trong nhat-ky.txt
+            sleep 25
+            xcrun simctl terminate "$DEVICE" com.duoplay.app
+          fi
+          python3 tests/lenh_nen.py ${{ matrix.phan }} 2>&1 | tee ket-qua/lenh-nen.txt
 
       - name: Thử nút trên widget
-        if: ${{ !cancelled() && env.DEVICE }}
+        if: matrix.phan == 'widget'
         shell: bash
         run: |
           thu() {
@@ -139,7 +108,7 @@ jobs:
         if: always()
         run: |
           cd ket-qua
-          git init -q -b ${{ matrix.nhanh }}
+          git init -q -b anh-chup-${{ matrix.phan }}
           git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Ảnh chụp của ${GITHUB_SHA:0:7}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" ${{ matrix.nhanh }}
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" anh-chup-${{ matrix.phan }}
