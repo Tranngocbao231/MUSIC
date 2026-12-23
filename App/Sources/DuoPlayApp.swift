@@ -3,6 +3,7 @@ import SwiftUI
 
 @main
 struct DuoPlayApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var model = PlayerModel()
 
     init() {

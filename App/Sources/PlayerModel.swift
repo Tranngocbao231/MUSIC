@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import UIKit
 import WebKit
@@ -20,15 +21,11 @@ enum Service: String, CaseIterable, Identifiable {
         case .music: return "music.note"
         }
     }
+}
 
-    var homeURL: URL {
-        switch self {
-        case .video: return URL(string: "https://m.youtube.com/")!
-        case .music: return URL(string: "https://music.youtube.com/")!
-        }
-    }
-
-    var other: Service { self == .video ? .music : .video }
+/// Trình phát video: đang cất, mở hết màn hình, hay thu nhỏ ở góc dưới bên phải.
+enum DockState {
+    case hidden, expanded, mini
 }
 
 @MainActor
@@ -36,59 +33,167 @@ final class PlayerModel: ObservableObject {
     @Published var selected: Service = .video {
         didSet { tab(selected).loadIfNeeded() }
     }
+    @Published var dock: DockState = .hidden
+    @Published var showsSettings = false
+
+    /// Mục đang mở ở trang YouTube: `home`, `shorts`, `subscriptions`, `you` hoặc rỗng.
+    @Published private(set) var section = "home"
+    @Published private(set) var isVideoPlaying = false
+    /// Trang bài đang phát của YouTube Music đang mở.
+    @Published private(set) var isMusicPageOpen = false
+    /// Mã video đang tải, để hiện ảnh bìa trong lúc chờ.
+    @Published private(set) var loadingVideo: String?
+    /// Ngón tay đang ở trên thanh tua: không được hiểu nhầm thành kéo thu nhỏ.
+    private(set) var isScrubbing = false
+    let shareRequests = PassthroughSubject<URL, Never>()
+
     @Published var blockAds: Bool {
         didSet {
             UserDefaults.standard.set(blockAds, forKey: "blockAds")
             installFilters()
-            video.reload()
-            music.reload()
+            reloadPages()
         }
     }
     @Published var autoPiP: Bool {
         didSet { UserDefaults.standard.set(autoPiP, forKey: "autoPiP") }
+    }
+    /// Xoay theo tay cầm khi xem video, kể cả khi iPhone đang khoá xoay.
+    @Published var followsDevice: Bool {
+        didSet {
+            UserDefaults.standard.set(followsDevice, forKey: "followsDevice")
+            OrientationController.shared.followsDevice = followsDevice
+        }
     }
     /// Độ mờ của kính tự dựng: 0 là trong nhất, 1 là mờ nhất.
     @Published var frost: Double {
         didSet { UserDefaults.standard.set(frost, forKey: "frost") }
     }
 
-    private let video = WebTab(service: .video)
-    private let music = WebTab(service: .music)
+    let browse = WebTab(role: .browse)
+    let player = WebTab(role: .player)
+    let music = WebTab(role: .music)
+    let updater = Updater()
+
+    private var files = WebFiles.current()
     private var rules: WKContentRuleList?
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
+    private var tabs: [WebTab] { [browse, player, music] }
 
     init() {
-        UserDefaults.standard.register(defaults: ["blockAds": true, "autoPiP": true, "frost": 0.35])
-        blockAds = UserDefaults.standard.bool(forKey: "blockAds")
-        autoPiP = UserDefaults.standard.bool(forKey: "autoPiP")
-        frost = UserDefaults.standard.double(forKey: "frost")
+        let defaults = UserDefaults.standard
+        defaults.register(defaults: ["blockAds": true, "autoPiP": true, "followsDevice": true, "frost": 0.35])
+        blockAds = defaults.bool(forKey: "blockAds")
+        autoPiP = defaults.bool(forKey: "autoPiP")
+        followsDevice = defaults.bool(forKey: "followsDevice")
+        frost = defaults.double(forKey: "frost")
+        OrientationController.shared.followsDevice = followsDevice
 
-        // Chỉ một bên được phát tại một thời điểm.
-        video.onPlaying = { [weak self] in self?.music.run("pause()") }
-        music.onPlaying = { [weak self] in self?.video.run("pause()") }
+        player.isSuspended = true
+        for tab in tabs {
+            tab.onMessage = { [weak self, weak tab] name, value in
+                guard let self, let tab else { return }
+                self.handle(name, value, from: tab)
+            }
+        }
 
         Task {
-            rules = await Self.compileRules()
+            rules = await Self.compileRules(files.blocklist)
             installFilters()
             tab(selected).loadIfNeeded()
+            // Bản tải về lúc này để dành cho lần mở sau, không làm gián đoạn người dùng.
+            await updater.check()
         }
     }
 
     func tab(_ service: Service) -> WebTab {
-        service == .video ? video : music
+        service == .video ? browse : music
+    }
+
+    // MARK: Tin nhắn từ trang web
+
+    private func handle(_ name: String, _ value: String, from tab: WebTab) {
+        switch name {
+        case "playing":
+            // Trang tải xong sau khi người dùng đã đóng video.
+            if tab === player, dock == .hidden { player.runApp("stop()"); return }
+            // Chỉ một bên được phát tại một thời điểm.
+            for other in tabs where other !== tab { other.run("pause()") }
+            if tab === music, dock == .mini { closeDock() }
+        case "state":
+            isVideoPlaying = value == "playing"
+            if isVideoPlaying { loadingVideo = nil }
+        case "open":
+            if let url = URL(string: value) { openVideo(url) }
+        case "browse":
+            if let url = URL(string: value) {
+                browse.open(url)
+                selected = .video
+                dock = .mini
+            }
+        case "minimize": dock = .mini
+        case "rotate": OrientationController.shared.turn(toLandscape: value == "landscape")
+        case "scrub": isScrubbing = value == "on"
+        case "swap": openInOtherService(from: tab)
+        case "section": section = value
+        case "page": isMusicPageOpen = value == "open"
+        case "share":
+            if let url = URL(string: value) { shareRequests.send(url) }
+        default: break
+        }
+    }
+
+    // MARK: Trình phát video
+
+    /// Địa chỉ xem video trên bản web di động, hoặc nil nếu liên kết không phải video.
+    static func watchPage(for link: URL) -> URL? {
+        guard var parts = URLComponents(url: link, resolvingAgainstBaseURL: true),
+              let host = parts.host, ["m.youtube.com", "www.youtube.com", "youtube.com"].contains(host),
+              parts.path == "/watch",
+              parts.queryItems?.contains(where: { $0.name == "v" }) == true else { return nil }
+        parts.scheme = "https"
+        parts.host = "m.youtube.com"
+        return parts.url
+    }
+
+    func openVideo(_ link: URL) {
+        guard let url = Self.watchPage(for: link),
+              let id = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                  .queryItems?.first(where: { $0.name == "v" })?.value else { return }
+        player.run("pause()")
+        player.isSuspended = false
+        loadingVideo = id
+        player.open(url)
+        dock = .expanded
+
+        // Nếu trang không tự phát được thì vẫn phải bỏ ảnh bìa để người dùng bấm.
+        Task {
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            if loadingVideo == id { loadingVideo = nil }
+        }
+    }
+
+    func closeDock() {
+        player.runApp("stop()")
+        player.isSuspended = true
+        loadingVideo = nil
+        isVideoPlaying = false
+        dock = .hidden
     }
 
     /// Mở bài/video đang xem ở dịch vụ còn lại.
-    func openInOtherService() {
-        let source = tab(selected)
-        let target = selected.other
+    func openInOtherService(from source: WebTab) {
         source.webView.evaluateJavaScript("window.__duoplay && window.__duoplay.trackURL()") { [weak self] result, _ in
             guard let self else { return }
-            if let link = result as? String, let url = URL(string: link) {
-                source.run("pause()")
-                self.tab(target).load(url)
+            let url = (result as? String).flatMap(URL.init(string:))
+            source.run("pause()")
+            if source === self.music {
+                self.selected = .video
+                if let url { self.openVideo(url) }
+            } else {
+                if source === self.player { self.closeDock() }
+                if let url { self.music.load(url) }
+                self.selected = .music
             }
-            self.selected = target
         }
     }
 
@@ -97,20 +202,19 @@ final class PlayerModel: ObservableObject {
     /// Gọi khi vuốt về màn hình chính: PiP phải bật trước khi app vào nền hẳn.
     func willLeave() {
         guard autoPiP else { return }
-        video.run("autoPiP()")
-        music.run("autoPiP()")
+        for tab in tabs { tab.run("autoPiP()") }
     }
 
     /// Bài chỉ có tiếng không vào PiP được, nên nhắc trang phát tiếp ở chế độ nền.
     func didEnterBackground() {
+        OrientationController.shared.pause()
         endBackgroundTask()
         backgroundTask = UIApplication.shared.beginBackgroundTask { [weak self] in
             self?.endBackgroundTask()
         }
         Task {
             for _ in 0..<5 {
-                video.run("keepPlaying()")
-                music.run("keepPlaying()")
+                for tab in tabs { tab.run("keepPlaying()") }
                 try? await Task.sleep(nanoseconds: 500_000_000)
             }
             endBackgroundTask()
@@ -118,8 +222,8 @@ final class PlayerModel: ObservableObject {
     }
 
     func didReturn() {
-        video.run("leaveAutoPiP()")
-        music.run("leaveAutoPiP()")
+        for tab in tabs { tab.run("leaveAutoPiP()") }
+        if dock == .expanded { OrientationController.shared.resume() }
     }
 
     private func endBackgroundTask() {
@@ -128,17 +232,42 @@ final class PlayerModel: ObservableObject {
         backgroundTask = .invalid
     }
 
-    // MARK: Bộ lọc
+    // MARK: Script và bộ lọc
 
-    private func installFilters() {
-        video.installFilters(blockAds: blockAds, rules: rules)
-        music.installFilters(blockAds: blockAds, rules: rules)
+    /// Nút "Kiểm tra cập nhật": có giao diện mới thì dùng ngay.
+    func checkForUpdates() {
+        Task {
+            if await updater.check() { await useCurrentFiles() }
+        }
     }
 
-    private static func compileRules() async -> WKContentRuleList? {
-        guard let url = Bundle.main.url(forResource: "blocklist", withExtension: "json"),
-              let json = try? String(contentsOf: url, encoding: .utf8) else { return nil }
-        return await withCheckedContinuation { continuation in
+    func restoreBundledFiles() {
+        updater.removeDownloadedFiles()
+        Task { await useCurrentFiles() }
+    }
+
+    func useDownloadedFiles() {
+        Task { await useCurrentFiles() }
+    }
+
+    private func useCurrentFiles() async {
+        files = WebFiles.current()
+        rules = await Self.compileRules(files.blocklist)
+        installFilters()
+        reloadPages()
+        updater.didApplyFiles()
+    }
+
+    private func installFilters() {
+        for tab in tabs { tab.installFilters(blockAds: blockAds, rules: rules, files: files) }
+    }
+
+    private func reloadPages() {
+        for tab in tabs { tab.reload() }
+    }
+
+    private static func compileRules(_ json: String) async -> WKContentRuleList? {
+        await withCheckedContinuation { continuation in
             WKContentRuleListStore.default().compileContentRuleList(
                 forIdentifier: "duoplay",
                 encodedContentRuleList: json

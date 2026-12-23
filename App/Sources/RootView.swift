@@ -3,88 +3,77 @@ import UIKit
 
 struct RootView: View {
     @EnvironmentObject private var model: PlayerModel
-    @State private var showsSettings = false
-    @Namespace private var selection
+    @State private var isLandscape = false
 
-    private static let barMargin: CGFloat = 8
-    /// Phần đáy trang web phải chừa ra để thanh kính không che nút của trang.
-    private static let barSpace: CGFloat = 52 + 2 * barMargin
+    /// iPhone nằm ngang nghĩa là đang xem video toàn màn hình.
+    private var isFullscreen: Bool {
+        isLandscape && UIDevice.current.userInterfaceIdiom == .phone
+    }
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            // Giữ cả hai trình duyệt trong cây view: gỡ ra là WebKit dừng nhạc.
-            ZStack {
-                ForEach(Service.allCases) { service in
-                    TabPane(tab: model.tab(service), bottomInset: Self.barSpace)
-                        .zIndex(service == model.selected ? 1 : 0)
-                        .allowsHitTesting(service == model.selected)
-                        .accessibilityHidden(service != model.selected)
+        StageView(model: model)
+            .ignoresSafeArea()
+            .background(Color.black.ignoresSafeArea())
+            .background {
+                GeometryReader { proxy in
+                    Color.clear.onChange(of: proxy.size, initial: true) { _, size in
+                        isLandscape = size.width > size.height
+                    }
                 }
+                .ignoresSafeArea()
             }
-            // Tab Nhạc có thêm 2 nút, nên máy hẹp sẽ bỏ bớt chữ ở nút chuyển tab.
-            ViewThatFits(in: .horizontal) {
-                controlBar(titles: .all)
-                controlBar(titles: .selectedOnly)
-                controlBar(titles: .none)
+            .statusBarHidden(isFullscreen)
+            .persistentSystemOverlays(isFullscreen ? .hidden : .automatic)
+            .sheet(isPresented: $model.showsSettings) {
+                SettingsView(tint: Color(uiColor: model.tab(model.selected).pageColor), updater: model.updater)
+                    .environmentObject(model)
             }
-            .frame(maxWidth: 480)
-            .padding(.horizontal, 16)
-            .padding(.bottom, Self.barMargin)
-        }
-        .ignoresSafeArea(.keyboard)
-        .sheet(isPresented: $showsSettings) {
-            SettingsView(tint: model.tab(model.selected).pageColor)
-                .environmentObject(model)
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
-            model.willLeave()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
-            model.didEnterBackground()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-            model.didReturn()
-        }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+                model.willLeave()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+                model.didEnterBackground()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                model.didReturn()
+            }
     }
+}
 
-    // MARK: Thanh kính nổi
+// MARK: - Thanh kính nổi
 
-    private enum TabTitles: String {
-        case all, selectedOnly, none
-    }
+struct ControlBar: View {
+    @EnvironmentObject private var model: PlayerModel
+    @ObservedObject var updater: Updater
+    @Namespace private var selection
 
-    private func controlBar(titles: TabTitles) -> some View {
+    var body: some View {
         GlassGroup {
-            HStack(spacing: 10) {
-                tabSwitcher(titles: titles)
-                Spacer(minLength: 0)
+            HStack(spacing: 8) {
+                switcher
                 actions
             }
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.75), value: model.selected)
+        .animation(.spring(response: 0.35, dampingFraction: 0.75), value: model.section)
     }
 
-    private func tabSwitcher(titles: TabTitles) -> some View {
+    private var switcher: some View {
         HStack(spacing: 0) {
             ForEach(Service.allCases) { service in
                 let isSelected = service == model.selected
                 Button { model.selected = service } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: service.icon)
-                        if titles == .all || (titles == .selectedOnly && isSelected) { Text(service.title) }
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.white)
-                    .padding(.horizontal, 14)
-                    .frame(height: 44)
-                    .background {
-                        if isSelected {
-                            Capsule()
-                                .fill(Color.black.opacity(0.45))
-                                .matchedGeometryEffect(id: "selection-\(titles.rawValue)", in: selection)
+                    Image(systemName: service.icon)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Color.white)
+                        .frame(width: 44, height: 44)
+                        .background {
+                            if isSelected {
+                                Capsule().fill(Color.black.opacity(0.45))
+                                    .matchedGeometryEffect(id: "service", in: selection)
+                            }
                         }
-                    }
-                    .contentShape(Capsule())
+                        .contentShape(Capsule())
                 }
                 .buttonStyle(PressStyle())
                 .accessibilityLabel(service.title)
@@ -97,19 +86,42 @@ struct RootView: View {
 
     private var actions: some View {
         HStack(spacing: 0) {
-            if model.selected == .music {
-                PlaybackModeButtons(tab: model.tab(.music))
+            if model.selected == .video {
+                sectionButton("home", icon: "house", title: "Trang chủ")
+                sectionButton("shorts", icon: "bolt", title: "Shorts")
+                sectionButton("subscriptions", icon: "rectangle.stack", title: "Đăng ký")
+                sectionButton("you", icon: "person.crop.circle", title: "Bạn")
+            } else {
+                PlaybackModeButtons(tab: model.music)
+                BarButton(icon: "arrow.left.arrow.right", title: "Mở video") {
+                    model.openInOtherService(from: model.music)
+                }
+                BarButton(icon: "pip.enter", title: "Cửa sổ") { model.music.run("togglePiP()") }
             }
-            BarButton(icon: "arrow.left.arrow.right", label: "Mở ở \(model.selected.other.title)") {
-                model.openInOtherService()
+            BarButton(icon: "gearshape", title: "Cài đặt", state: updater.newApp == nil ? "" : "Có bản mới") {
+                model.showsSettings = true
             }
-            BarButton(icon: "pip.enter", label: "Cửa sổ nổi") {
-                model.tab(model.selected).run("togglePiP()")
+            .overlay(alignment: .topTrailing) {
+                if updater.newApp != nil {
+                    Circle().fill(Color.red).frame(width: 8, height: 8).offset(x: -8, y: 5)
+                        .accessibilityHidden(true)
+                }
             }
-            BarButton(icon: "gearshape", label: "Cài đặt") { showsSettings = true }
         }
         .padding(4)
         .liquidGlass(in: Capsule(), frost: model.frost)
+    }
+
+    private func sectionButton(_ section: String, icon: String, title: String) -> some View {
+        let isOn = model.section == section
+        return BarButton(icon: isOn ? icon + ".fill" : icon, title: title, isOn: isOn) {
+            if model.browse.isOnYouTube {
+                model.browse.runApp("goTo('\(section)')")
+            } else {
+                model.browse.load(model.browse.role.homeURL) // đang ở trang đăng nhập
+            }
+        }
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 
@@ -118,11 +130,10 @@ private struct PlaybackModeButtons: View {
     @ObservedObject var tab: WebTab
 
     var body: some View {
-        BarButton(icon: "shuffle", label: "Trộn bài", state: tab.isShuffling ? "Bật" : "Tắt",
-                  isOn: tab.isShuffling) {
+        BarButton(icon: "shuffle", title: "Trộn bài", state: tab.isShuffling ? "Bật" : "Tắt", isOn: tab.isShuffling) {
             tab.run("toggleShuffle()")
         }
-        BarButton(icon: tab.repeatMode == .one ? "repeat.1" : "repeat", label: "Lặp lại", state: repeatState,
+        BarButton(icon: tab.repeatMode == .one ? "repeat.1" : "repeat", title: "Lặp lại", state: repeatState,
                   isOn: tab.repeatMode != .off) {
             tab.run("cycleRepeat()")
         }
@@ -139,61 +150,41 @@ private struct PlaybackModeButtons: View {
 
 private struct BarButton: View {
     let icon: String
-    let label: String
+    let title: String
     var state = ""
     var isOn = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: icon)
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(Color.white)
-                .frame(width: 44, height: 44)
-                .background {
-                    if isOn { Circle().fill(Color.black.opacity(0.45)) }
-                }
-                .contentShape(Circle())
+            VStack(spacing: 2) {
+                Image(systemName: icon)
+                    .font(.system(size: 17, weight: .medium))
+                    .frame(height: 22)
+                Text(title)
+                    .font(.system(size: 9.5, weight: .medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .foregroundStyle(Color.white)
+            .frame(maxWidth: .infinity)
+            .frame(height: 44)
+            .background {
+                if isOn { Capsule().fill(Color.black.opacity(0.45)) }
+            }
+            .contentShape(Capsule())
         }
         .buttonStyle(PressStyle())
-        .accessibilityLabel(label)
+        .accessibilityLabel(title)
         .accessibilityValue(state)
     }
 }
 
-private struct TabPane: View {
-    @ObservedObject var tab: WebTab
-    let bottomInset: CGFloat
-
-    var body: some View {
-        WebPane(tab: tab, bottomInset: bottomInset)
-            .ignoresSafeArea(edges: .bottom)
-            .overlay {
-                if let message = tab.errorMessage {
-                    VStack(spacing: 16) {
-                        Text("Không tải được trang").font(.headline)
-                        Text(message).font(.subheadline).foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                        Button("Thử lại") { tab.reload() }.buttonStyle(.borderedProminent)
-                    }
-                    .padding(32)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color.black)
-                }
-            }
-            // Vùng thanh trạng thái ngả theo màu trang, đủ tối để đọc được giờ và pin.
-            .background {
-                ZStack {
-                    Color.black
-                    tab.pageColor.opacity(0.4)
-                }
-                .ignoresSafeArea()
-            }
-    }
-}
+// MARK: - Cài đặt
 
 private struct SettingsView: View {
     let tint: Color
+    @ObservedObject var updater: Updater
 
     @EnvironmentObject private var model: PlayerModel
     @Environment(\.dismiss) private var dismiss
@@ -212,6 +203,14 @@ private struct SettingsView: View {
             .padding(.bottom, 8)
 
             Form {
+                Section {
+                    updateRows
+                } header: {
+                    Text("Cập nhật")
+                } footer: {
+                    Text("Giao diện và bộ lọc quảng cáo tự tải từ GitHub. Bản app mới được SideStore ký và cài đè, không mất đăng nhập.")
+                }
+                .listRowBackground(rowColor)
                 if !usesSystemGlass {
                     Section {
                         HStack(spacing: 12) {
@@ -225,15 +224,21 @@ private struct SettingsView: View {
                     .listRowBackground(rowColor)
                 }
                 Section {
-                    Toggle("Chặn quảng cáo", isOn: $model.blockAds)
+                    Toggle("Tự xoay ngang khi xem video", isOn: $model.followsDevice)
                 } footer: {
-                    Text("Đổi mục này sẽ tải lại trang. Nếu video không chạy, tắt thử để biết có phải do bộ lọc.")
+                    Text("Xoay theo tay cầm kể cả khi iPhone đang khoá xoay. Tắt mục này nếu hay nằm xem.")
                 }
                 .listRowBackground(rowColor)
                 Section {
                     Toggle("Tự bật cửa sổ nổi khi thoát ra", isOn: $model.autoPiP)
                 } footer: {
                     Text("Tắt mục này nếu chỉ muốn nghe tiếng khi khoá màn hình hoặc dùng app khác.")
+                }
+                .listRowBackground(rowColor)
+                Section {
+                    Toggle("Chặn quảng cáo", isOn: $model.blockAds)
+                } footer: {
+                    Text("Đổi mục này sẽ tải lại trang. Nếu video không chạy, tắt thử để biết có phải do bộ lọc.")
                 }
                 .listRowBackground(rowColor)
                 Section {
@@ -248,6 +253,44 @@ private struct SettingsView: View {
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .micaSheet(tint: tint, frost: model.frost)
+    }
+
+    @ViewBuilder
+    private var updateRows: some View {
+        LabeledContent("Phiên bản", value: "\(updater.appVersion), giao diện \(updater.webVersion)")
+
+        Button { model.checkForUpdates() } label: {
+            HStack {
+                Text("Kiểm tra cập nhật")
+                Spacer()
+                if updater.status == .checking { ProgressView() }
+            }
+        }
+        .disabled(updater.status == .checking)
+
+        switch updater.status {
+        case .idle, .checking: EmptyView()
+        case .latest:
+            if updater.newApp == nil { Text("Đang dùng bản mới nhất.").foregroundStyle(.secondary) }
+        case .webUpdated:
+            if WebFiles.current().info.version > updater.webVersion {
+                Button("Dùng giao diện mới ngay") { model.useDownloadedFiles() }
+            } else {
+                Text("Đã cập nhật giao diện.").foregroundStyle(.secondary)
+            }
+        case .failed(let message):
+            Text("Không kiểm tra được: \(message)").foregroundStyle(.secondary)
+        }
+
+        if let release = updater.newApp {
+            Button("Cài bản \(release.version) bằng SideStore") { updater.install(release) }
+        }
+        if updater.needsSideStore {
+            Link("Máy chưa có SideStore. Mở trang tải bản mới", destination: Updater.downloadPage)
+        }
+        if updater.usesDownloadedFiles {
+            Button("Quay về giao diện gốc", role: .destructive) { model.restoreBundledFiles() }
+        }
     }
 
     private var rowColor: Color { Color.white.opacity(0.1) }

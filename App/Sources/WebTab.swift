@@ -1,5 +1,4 @@
 import Combine
-import SwiftUI
 import UIKit
 import WebKit
 
@@ -8,35 +7,70 @@ enum RepeatMode: String {
     case off = "NONE", all = "ALL", one = "ONE"
 }
 
-/// Một trình duyệt nhúng, dành riêng cho YouTube hoặc YouTube Music.
+/// App có 3 trang web: duyệt YouTube, xem video, và YouTube Music.
+enum WebRole: String {
+    case browse, player, music
+
+    var homeURL: URL {
+        URL(string: self == .music ? "https://music.youtube.com/" : "https://m.youtube.com/")!
+    }
+}
+
+/// Phần màn hình bị che mà trang web phải chừa ra, tính bằng điểm.
+struct PageInsets: Equatable {
+    var top: CGFloat = 0
+    /// Thanh kính nổi, tính từ đáy màn hình.
+    var bottom: CGFloat = 0
+    /// Thanh vuốt về màn hình chính.
+    var home: CGFloat = 0
+    var left: CGFloat = 0
+    var right: CGFloat = 0
+
+    var json: String {
+        "{ top: \(top), bottom: \(bottom), home: \(home), left: \(left), right: \(right) }"
+    }
+}
+
+/// Trang luôn được vẽ tràn viền; chỗ cần chừa do `PageInsets` báo cho script lo.
+private final class EdgeToEdgeWebView: WKWebView {
+    override var safeAreaInsets: UIEdgeInsets { .zero }
+}
+
+/// Một trình duyệt nhúng.
 @MainActor
 final class WebTab: NSObject, ObservableObject {
-    let service: Service
+    let role: WebRole
     let webView: WKWebView
-    var onPlaying: (() -> Void)?
+    /// Tin nhắn dạng `tên:giá trị` từ script trong trang.
+    var onMessage: ((_ name: String, _ value: String) -> Void)?
+    /// Trang đang bị cất đi: không tự nạp lại, kẻo video phát tiếng trong khi không ai thấy.
+    var isSuspended = false
 
-    @Published var errorMessage: String?
-    /// Màu chủ đạo mà trang khai báo, dùng để nhuộm nền kính.
-    @Published private(set) var pageColor: Color = .black
+    @Published private(set) var errorMessage: String?
+    /// Màu chủ đạo mà trang khai báo, dùng cho vùng thanh trạng thái và bảng Cài đặt.
+    @Published private(set) var pageColor = UIColor(white: 15 / 255, alpha: 1)
+    /// False khi đang ở trang khác, ví dụ trang đăng nhập Google.
+    @Published private(set) var isOnYouTube = true
     /// Trạng thái do trang YouTube Music báo về.
     @Published private(set) var isShuffling = false
     @Published private(set) var repeatMode: RepeatMode = .off
 
-    private var hasLoaded = false
-
-    private static let script: String = {
-        guard let url = Bundle.main.url(forResource: "duoplay.user", withExtension: "js"),
-              let source = try? String(contentsOf: url, encoding: .utf8) else {
-            fatalError("Thiếu duoplay.user.js trong app")
+    var insets = PageInsets() {
+        didSet {
+            guard insets != oldValue else { return }
+            installScripts()
+            runApp("setInsets(\(insets.json))")
         }
-        return source
-    }()
+    }
 
-    init(service: Service) {
-        self.service = service
+    private var hasLoaded = false
+    private var filters: (blockAds: Bool, rules: WKContentRuleList?, files: WebFiles)?
+
+    init(role: WebRole) {
+        self.role = role
 
         let configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = .default() // dùng chung đăng nhập cho cả hai
+        configuration.websiteDataStore = .default() // dùng chung đăng nhập cho mọi trang
         configuration.allowsInlineMediaPlayback = true
         configuration.allowsPictureInPictureMediaPlayback = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
@@ -45,40 +79,74 @@ final class WebTab: NSObject, ObservableObject {
         configuration.applicationNameForUserAgent =
             "Version/\(version.majorVersion).\(version.minorVersion) Mobile/15E148 Safari/604.1"
 
-        webView = WKWebView(frame: .zero, configuration: configuration)
+        webView = EdgeToEdgeWebView(frame: .zero, configuration: configuration)
         super.init()
 
         configuration.userContentController.add(self, name: "duoplay")
         webView.navigationDelegate = self
         webView.uiDelegate = self
-        webView.allowsBackForwardNavigationGestures = true
         webView.isOpaque = false
         webView.backgroundColor = .black
         webView.scrollView.backgroundColor = .black
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.publisher(for: \.themeColor)
-            .map { Color(uiColor: $0 ?? .black) }
+            .compactMap { $0 }
             .receive(on: DispatchQueue.main)
             .assign(to: &$pageColor)
+        webView.publisher(for: \.url)
+            .map { $0?.host?.hasSuffix("youtube.com") ?? true }
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .assign(to: &$isOnYouTube)
 
-        let refresh = UIRefreshControl()
-        refresh.addTarget(self, action: #selector(pulledToRefresh(_:)), for: .valueChanged)
-        webView.scrollView.refreshControl = refresh
+        if role == .player {
+            webView.scrollView.bounces = false
+        } else {
+            webView.allowsBackForwardNavigationGestures = true
+            let refresh = UIRefreshControl()
+            refresh.addTarget(self, action: #selector(pulledToRefresh(_:)), for: .valueChanged)
+            webView.scrollView.refreshControl = refresh
+        }
     }
 
-    func installFilters(blockAds: Bool, rules: WKContentRuleList?) {
+    // MARK: Script
+
+    func installFilters(blockAds: Bool, rules: WKContentRuleList?, files: WebFiles) {
+        filters = (blockAds, rules, files)
         let controller = webView.configuration.userContentController
-        controller.removeAllUserScripts()
         controller.removeAllContentRuleLists()
         if blockAds, let rules { controller.add(rules) }
+        installScripts()
+    }
+
+    private func installScripts() {
+        guard let filters else { return }
+        let config = "{ blockAds: \(filters.blockAds), role: '\(role.rawValue)', insets: \(insets.json) }"
+        let controller = webView.configuration.userContentController
+        controller.removeAllUserScripts()
         controller.addUserScript(WKUserScript(
-            source: "window.__duoplayConfig = { blockAds: \(blockAds) };\n" + Self.script,
+            source: "window.__duoplayConfig = \(config);\n\(filters.files.core)\n\(filters.files.app)",
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true
         ))
     }
 
+    /// Gọi một hàm trong duoplay.user.js, ví dụ `run("togglePiP()")`.
+    func run(_ call: String) {
+        guard hasLoaded else { return }
+        webView.evaluateJavaScript("window.__duoplay && window.__duoplay.\(call); null", completionHandler: nil)
+    }
+
+    /// Gọi một hàm trong app.js, ví dụ `runApp("goTo('shorts')")`.
+    func runApp(_ call: String) {
+        guard hasLoaded else { return }
+        webView.evaluateJavaScript("window.__duoplayApp && window.__duoplayApp.\(call); null", completionHandler: nil)
+    }
+
+    // MARK: Mở trang
+
     func loadIfNeeded() {
-        if !hasLoaded { load(service.homeURL) }
+        if !hasLoaded { load(role.homeURL) }
     }
 
     func load(_ url: URL) {
@@ -87,16 +155,24 @@ final class WebTab: NSObject, ObservableObject {
         webView.load(URLRequest(url: url))
     }
 
-    func reload() {
-        guard hasLoaded else { return }
-        errorMessage = nil
-        if webView.url == nil { load(service.homeURL) } else { webView.reload() }
+    /// Chuyển trang ngay trong trang đang chạy cho nhanh; nếu không được thì mới nạp lại từ đầu.
+    func open(_ url: URL) {
+        guard hasLoaded, errorMessage == nil,
+              let data = try? JSONEncoder().encode(url.absoluteString),
+              let address = String(data: data, encoding: .utf8)
+        else { load(url); return }
+        let call = "!!window.__duoplayApp?.open && (window.__duoplayApp.open(\(address)), true)"
+        webView.evaluateJavaScript(call) { [weak self] result, _ in
+            if result as? Bool != true { self?.load(url) }
+        }
     }
 
-    /// Gọi một hàm trong duoplay.user.js, ví dụ `run("togglePiP()")`.
-    func run(_ call: String) {
+    /// Nạp lại để dùng script và bộ lọc mới. Trang đang cất thì chờ tới lần mở sau.
+    func reload() {
+        if isSuspended { hasLoaded = false }
         guard hasLoaded else { return }
-        webView.evaluateJavaScript("window.__duoplay && window.__duoplay.\(call); null", completionHandler: nil)
+        errorMessage = nil
+        if webView.url == nil { load(role.homeURL) } else { webView.reload() }
     }
 
     @objc private func pulledToRefresh(_ sender: UIRefreshControl) {
@@ -120,19 +196,27 @@ final class WebTab: NSObject, ObservableObject {
         }
         return false
     }
+
+    /// Ở trang duyệt, video luôn mở trong trình phát riêng.
+    private func opensInPlayer(_ action: WKNavigationAction, url: URL) -> Bool {
+        guard role == .browse, action.targetFrame?.isMainFrame ?? true,
+              PlayerModel.watchPage(for: url) != nil else { return false }
+        onMessage?("open", url.absoluteString)
+        return true
+    }
 }
 
 extension WebTab: WKScriptMessageHandler {
     func userContentController(_ userContentController: WKUserContentController,
                                didReceive message: WKScriptMessage) {
         guard let text = message.body as? String else { return }
-        let parts = text.components(separatedBy: ":")
+        // Chỉ tách ở dấu hai chấm đầu tiên vì giá trị có thể là một địa chỉ web.
+        let parts = text.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
         let value = parts.count > 1 ? parts[1] : ""
         switch parts[0] {
-        case "playing": onPlaying?()
         case "shuffle": isShuffling = value == "on"
         case "repeat": repeatMode = RepeatMode(rawValue: value) ?? .off
-        default: break
+        default: onMessage?(parts[0], value)
         }
     }
 }
@@ -141,7 +225,7 @@ extension WebTab: WKNavigationDelegate {
     func webView(_ webView: WKWebView,
                  decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
         guard let url = navigationAction.request.url else { return .cancel }
-        if openExternally(url) { return .cancel }
+        if openExternally(url) || opensInPlayer(navigationAction, url: url) { return .cancel }
         return .allow
     }
 
@@ -167,37 +251,10 @@ extension WebTab: WKUIDelegate {
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                  for navigationAction: WKNavigationAction,
                  windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if let url = navigationAction.request.url, !openExternally(url) {
+        if let url = navigationAction.request.url, !openExternally(url),
+           !opensInPlayer(navigationAction, url: url) {
             webView.load(navigationAction.request)
         }
         return nil
     }
-}
-
-/// Trang web tràn xuống dưới thanh kính, nhưng coi `bottomInset` là vùng bị che
-/// nên các nút cố định ở đáy trang vẫn nằm phía trên thanh.
-struct WebPane: UIViewControllerRepresentable {
-    let tab: WebTab
-    let bottomInset: CGFloat
-
-    func makeUIViewController(context: Context) -> WebController {
-        WebController(webView: tab.webView)
-    }
-
-    func updateUIViewController(_ controller: WebController, context: Context) {
-        controller.additionalSafeAreaInsets.bottom = bottomInset
-    }
-}
-
-final class WebController: UIViewController {
-    private let webView: WKWebView
-
-    init(webView: WKWebView) {
-        self.webView = webView
-        super.init(nibName: nil, bundle: nil)
-    }
-
-    required init?(coder: NSCoder) { fatalError("Không dùng storyboard") }
-
-    override func loadView() { view = webView }
 }
