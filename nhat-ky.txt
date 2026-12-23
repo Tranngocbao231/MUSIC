@@ -1,0 +1,22 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-23 13:59:58.483 Df DuoPlay[7585:7157] (Foundation) [dp] music track null
+2026-12-23 13:59:58.638 Df DuoPlay[7585:7157] (Foundation) [dp] music demo mms có ManagedMediaSource: true, MediaSource: false, nhận AAC: true, nhận Opus: true, audioSession: playback, chế độ: audio
+2026-12-23 13:59:58.921 Df DuoPlay[7585:7157] (Foundation) [dp] music page closed
+2026-12-23 14:00:03.148 Df DuoPlay[7585:7157] (Foundation) [dp] music demo mms thu được 23177 byte, kiểu audio/mp4; codecs=mp4a.40.2
+2026-12-23 14:00:03.382 Df DuoPlay[7585:7157] (Foundation) [dp] music playing
+2026-12-23 14:00:05.882 Df DuoPlay[7585:7157] (Foundation) [dp] music demo mms KẾT QUẢ: đang phát true, tới giây 2.5, lỗi undefined
+2026-12-23 14:00:18.665 Df DuoPlay[9347:7f3b] (Foundation) [dp] music track null
+2026-12-23 14:00:18.840 Df DuoPlay[9347:7f3b] (Foundation) [dp] music page closed
+2026-12-23 14:00:19.238 Df DuoPlay[9347:7f3b] (Foundation) [dp] music track {"id":"k6jscLH3p2g","list":"","title":"Bài thử số 1","artist":"Ca sĩ A","image":"https://i.ytimg.com/vi/k6jscLH3p2g/hqdefault.jpg","isPlaying":true,"position":0,"duration":200}
+2026-12-23 14:00:19.513 Df DuoPlay[9347:7f3b] (Foundation) [dp] music playing
+2026-12-23 14:00:19.514 Df DuoPlay[9347:7f3b] (Foundation) [dp] music demo playing 0.00s
+2026-12-23 14:00:20.344 Df DuoPlay[9347:7f3b] (Foundation) [dp] music level brightness,-0.1
+2026-12-23 14:00:20.355 Df DuoPlay[9347:7f3b] (Foundation) [dp] mức brightness 0.40
+2026-12-23 14:00:20.358 Df DuoPlay[9347:7f3b] (Foundation) [dp] music level volume,0.1
+2026-12-23 14:00:20.577 Df DuoPlay[9347:7f3b] (Foundation) [dp] music level volume,0.1
+2026-12-23 14:00:20.578 Df DuoPlay[9347:7f3b] (Foundation) [dp] music level end
+2026-12-23 14:00:33.555 Df DuoPlay[9347:7f3b] (Foundation) [dp] music track {"id":"k6jscLH3p2g","list":"","title":"Bài thử số 1","artist":"Ca sĩ A","image":"https://i.ytimg.com/vi/k6jscLH3p2g/hqdefault.jpg","isPlaying":false,"position":14,"duration":200}
+2026-12-23 14:00:33.568 Df DuoPlay[9347:7f3b] (Foundation) [dp] music demo pause 13.94s
+2026-12-23 14:01:32.262 Df DuoPlay[9347:7f3b] (Foundation) [dp] music playing
+2026-12-23 14:01:32.693 Df DuoPlay[9347:7f3b] (Foundation) [dp] music track {"id":"k6jscLH3p2g","list":"","title":"Bài thử số 1","artist":"Ca sĩ A","image":"https://i.ytimg.com/vi/k6jscLH3p2g/hqdefault.jpg","isPlaying":true,"position":14,"duration":200}
+2026-12-23 14:01:34.070 Df DuoPlay[9347:7f3b] (Foundation) [dp] music demo playing 13.95s

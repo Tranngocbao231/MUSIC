@@ -1,0 +1,8 @@
+com.duoplay.app: 9347
+ĐẠT mở app ('Bài thử số 1', True)
+com.apple.Preferences: 9741
+ĐẠT app nằm nền ('Bài thử số 1', True)
+trả lời ngay: ('Bài thử số 1', False)
+ĐẠT dừng ('Bài thử số 1', False)
+Bấm phát sau 45 giây tạm dừng: 15.0 giây sau nhận TimeoutError('timed out')
+KẾT QUẢ đối chứng: app đã ngủ
