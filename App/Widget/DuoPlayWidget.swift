@@ -9,7 +9,7 @@ struct DuoPlayWidgets: WidgetBundle {
 
 struct MusicWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: SharedStore.widgetKind, provider: MusicProvider()) { entry in
+        StaticConfiguration(kind: WidgetChannel.widgetKind, provider: MusicProvider()) { entry in
             MusicEntryView(entry: entry)
         }
         .configurationDisplayName("Nghe nhạc")
@@ -43,32 +43,42 @@ struct MusicProvider: TimelineProvider {
     func placeholder(in context: Context) -> MusicEntry { MusicEntry(date: .now) }
 
     func getSnapshot(in context: Context, completion: @escaping (MusicEntry) -> Void) {
-        completion(entries()[0])
+        Task { completion(await entries()[0]) }
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<MusicEntry>) -> Void) {
-        completion(Timeline(entries: entries(), policy: .never)) // app tự báo khi có gì đổi
+        Task { completion(Timeline(entries: await entries(), policy: .never)) } // app tự báo khi có gì đổi
     }
 
-    private func entries() -> [MusicEntry] {
-        guard let now = SharedStore.load() else { return [MusicEntry(date: .now)] }
-        var entry = MusicEntry(date: .now, track: now.track, updatedAt: now.updatedAt,
-                               cover: SharedStore.cover.flatMap(UIImage.init(data:)),
-                               backdrop: SharedStore.backdrop.flatMap(UIImage.init(data:)),
-                               opensApp: !now.isReady)
-        guard now.isReady else { return [entry] }
+    private func entries() async -> [MusicEntry] {
+        let live = await AppRequest.send()
+        if let live { Self.lastSeen = live }
+        guard let now = live ?? Self.lastSeen else { return [MusicEntry(date: .now)] }
+
+        let track = now.track
+        let open = MusicEntry(date: .now, track: track, updatedAt: now.updatedAt,
+                              cover: now.cover.flatMap(UIImage.init(data:)),
+                              backdrop: now.backdrop.flatMap(UIImage.init(data:)))
+        // App đã đóng: vẫn hiện bài gần nhất, bấm phát thì mở app.
+        var closed = open
+        closed.track?.isPlaying = false
+        closed.track?.position = track.isPlaying ? 0 : track.position
+        closed.opensApp = true
+        guard live != nil else { return [closed] }
+        if track.isPlaying && track.duration <= 0 { return [open] } // phát trực tiếp: không biết khi nào hết
 
         // iOS có thể tắt app mà không báo. Quá hạn này mà app im lặng thì coi như nó đã đóng.
-        let remaining = now.track.isPlaying ? now.track.duration - now.track.position + 120 : 15 * 60
-        let deadline = now.updatedAt.addingTimeInterval(remaining)
-        var closed = entry
-        closed.track?.isPlaying = false
-        closed.track?.position = now.track.isPlaying ? 0 : now.track.position
-        closed.opensApp = true
-        if now.track.isPlaying && now.track.duration <= 0 { return [entry] } // phát trực tiếp: không biết khi nào hết
-        if deadline <= .now { return [closed] }
-        entry.date = .now
-        closed.date = deadline
-        return [entry, closed]
+        let remaining = track.isPlaying ? track.duration - track.position + 120 : 15 * 60
+        closed.date = max(now.updatedAt.addingTimeInterval(remaining), Date.now.addingTimeInterval(1))
+        return [open, closed]
+    }
+
+    /// Bài nhận được gần nhất, cất trong vùng riêng của widget.
+    private static var lastSeen: NowPlaying? {
+        get {
+            UserDefaults.standard.data(forKey: "lastSeen")
+                .flatMap { try? JSONDecoder().decode(NowPlaying.self, from: $0) }
+        }
+        set { UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: "lastSeen") }
     }
 }
