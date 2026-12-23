@@ -113,7 +113,9 @@ Giữ ngón tay ở màn hình chính, bấm **Sửa > Thêm tiện ích**, tìm
   sẽ mở app và phát lại bài gần nhất.
 - Widget chỉ điều khiển bên **Nhạc**, không điều khiển video.
 - iOS 18 không cho widget trong suốt tới hình nền, nên nền kính lấy màu từ ảnh bìa.
-- Dòng **Widget nghe nhạc** trong Cài đặt của app cho biết widget có dùng được không.
+- Dòng **Widget nghe nhạc** trong Cài đặt của app cho biết widget nhận bài gần nhất lúc nào. "Chưa nhận bài nào" là
+  bình thường khi chưa mở nhạc hoặc chưa đặt widget; "Bị bỏ khi cài" thì cài lại và chọn **Keep App Extensions**.
+- Widget lấy tên bài qua một cổng chỉ mở bên trong điện thoại, nên không cần quyền đặc biệt nào khi SideStore ký lại.
 
 ## Giao diện kính
 
