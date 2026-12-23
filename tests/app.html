@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>Kiểm thử app.js</title>
+<style>body { font: 16px system-ui; margin: 24px } .fail { color: #c00 } .pass { color: #080 }
+  #player-container-id { position: relative; width: 390px; height: 220px; background: #333 }</style>
+<script>
+  // Giả lập phần app iOS và một chiếc iPhone. Mỗi lần mở chỉ thử được một vai: ?role=player hoặc ?role=browse
+  const role = new URLSearchParams(location.search).get('role') || 'player';
+  window.fake = { messages: [] };
+  window.webkit = { messageHandlers: { duoplay: { postMessage: (m) => fake.messages.push(m) } } };
+  window.__duoplayConfig = { blockAds: true, role, insets: { top: 47, bottom: 80, home: 34 } };
+  for (const [name, value] of [['width', 390], ['height', 844]]) {
+    Object.defineProperty(screen, name, { configurable: true, get: () => value });
+  }
+  // Ngón tay giả không có thật với trình duyệt nên không giữ được con trỏ.
+  Element.prototype.setPointerCapture = () => {};
+</script>
+<script src="/App/Resources/duoplay.user.js"></script>
+<script src="/App/Resources/app.js"></script>
+<h1>Kiểm thử app.js</h1>
+<p><a href="?role=player">Trình phát</a> · <a href="?role=browse">Trang duyệt</a></p>
+<div id="player-container-id"><div id="movie_player"><video playsinline></video></div></div>
+<ol id="out"></ol>
+<script>
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const last = () => fake.messages.at(-1);
+
+  function check(name, ok) {
+    const li = document.createElement('li');
+    li.className = ok ? 'pass' : 'fail';
+    li.textContent = `${ok ? 'ĐẠT' : 'LỖI'}: ${name}`;
+    document.getElementById('out').append(li);
+  }
+
+  // Bấm một liên kết; trả về true nếu trang được phép tự xử lý (script không chặn).
+  function clickLink(href) {
+    const link = document.createElement('a');
+    link.href = href;
+    document.body.append(link);
+    let reached = false;
+    link.addEventListener('click', (e) => { reached = true; e.preventDefault(); });
+    link.click();
+    link.remove();
+    return reached;
+  }
+
+  async function testPlayer() {
+    // Trình phát giả của YouTube: chỉ nhớ thời gian và tốc độ.
+    const state = { now: 100, rate: 1 };
+    Object.assign(document.getElementById('movie_player'), {
+      getProgressState: () => ({ current: state.now, duration: 600, loaded: 200 }),
+      seekTo: (t) => { state.now = t; },
+      getPlaybackRate: () => state.rate,
+      setPlaybackRate: (r) => { state.rate = r; },
+      getVideoData: () => ({ title: 'Tên video', author: 'Tên kênh', isLive: false }),
+    });
+    const video = document.querySelector('video');
+    Object.defineProperty(video, 'paused', { configurable: true, get: () => false });
+
+    const ui = document.getElementById('dp-player')?.shadowRoot;
+    check('Lớp nút nằm trong khung video', document.getElementById('dp-player')?.parentNode.id === 'player-container-id');
+    const button = (label) => ui.querySelector(`[aria-label="${label}"]`);
+    const touch = ui.querySelector('.touch');
+    const pointer = (node, type, x, y) => node.dispatchEvent(new PointerEvent(type, {
+      bubbles: true, pointerId: 1, isPrimary: true, clientX: x, clientY: y }));
+    const box = touch.getBoundingClientRect();
+    const tap = async (ratio) => {
+      const [x, y] = [box.left + box.width * ratio, box.top + box.height / 2];
+      pointer(touch, 'pointerdown', x, y); await sleep(20); pointer(touch, 'pointerup', x, y);
+    };
+    const isShown = () => ui.querySelector('.ui').classList.contains('shown');
+
+    await tap(0.5); await sleep(30);
+    check('Chạm giữa hình: hiện nút, tên video và thời gian',
+      isShown() && ui.querySelector('.title').textContent === 'Tên video'
+      && ui.querySelector('.time').textContent.startsWith('1:40 / 10:00'));
+    button('Tua tới 10 giây').click();
+    check('Nút tua tới 10 giây', state.now === 110);
+    button('Tua lại 10 giây').click();
+    check('Nút tua lại 10 giây', state.now === 100);
+    await tap(0.5); await sleep(30);
+    check('Chạm lần nữa: ẩn nút', !isShown());
+
+    await tap(0.9); await sleep(80); await tap(0.9); await sleep(80); await tap(0.9);
+    check('Chạm ba lần bên phải: tua cộng dồn 20 giây', state.now === 120);
+    await sleep(800);
+    await tap(0.1); await sleep(80); await tap(0.1);
+    check('Chạm đúp bên trái: lùi 10 giây', state.now === 110);
+    await sleep(800);
+
+    pointer(touch, 'pointerdown', box.left + 200, box.top + 100); await sleep(700);
+    const held = state.rate;
+    pointer(touch, 'pointerup', box.left + 200, box.top + 100);
+    check('Giữ để chạy 2x, thả ra về tốc độ cũ', held === 2 && state.rate === 1);
+
+    button('Thu nhỏ').click();
+    check('Nút thu nhỏ báo cho app', last() === 'minimize');
+    button('Toàn màn hình').click();
+    check('Nút toàn màn hình báo app xoay ngang', last() === 'rotate:landscape');
+
+    await tap(0.5); await sleep(30);
+    const bar = ui.querySelector('.bar'), track = bar.getBoundingClientRect();
+    fake.messages.length = 0;
+    pointer(bar, 'pointerdown', track.left + track.width * 0.25, track.top + 5);
+    pointer(bar, 'pointermove', track.left + track.width * 0.5, track.top + 5);
+    const before = state.now;
+    pointer(bar, 'pointerup', track.left + track.width * 0.5, track.top + 5);
+    check('Thanh tua: chỉ nhảy khi thả tay, có báo cho app',
+      before === 110 && Math.abs(state.now - 300) < 2 && fake.messages.join().startsWith('scrub:on,scrub:off'));
+
+    __duoplayApp.setMini(true); await tap(0.5); await sleep(30);
+    check('Khi thu nhỏ: không hiện nút của trang', !isShown());
+    __duoplayApp.setMini(false);
+
+    fake.messages.length = 0;
+    const channelReached = clickLink('/@kenh');
+    check('Bấm vào kênh: mở ở trang duyệt', !channelReached && last() === `browse:${location.origin}/@kenh`);
+    fake.messages.length = 0;
+    check('Bấm video khác: ở lại trình phát', clickLink('/watch?v=abc') && !fake.messages.length);
+  }
+
+  async function testBrowse() {
+    const video = `${location.origin}/watch?v=abc&t=5`;
+    fake.messages.length = 0;
+    check('Bấm vào video: mở trình phát riêng', !clickLink('/watch?v=abc&t=5') && last() === `open:${video}`);
+    fake.messages.length = 0;
+    check('Bấm vào kênh: để trang tự xử lý', clickLink('/@kenh') && !fake.messages.length);
+
+    const here = location.href;
+    fake.messages.length = 0;
+    history.pushState(null, '', '/watch?v=abc&t=5'); await sleep(200);
+    check('Trang tự chuyển sang video: mở trình phát, quay lại chỗ cũ',
+      fake.messages.includes(`open:${video}`) && location.href === here);
+
+    fake.messages.length = 0;
+    history.pushState(null, '', '/feed/subscriptions');
+    check('Báo cho app mục đang mở', last() === 'section:subscriptions');
+    history.back(); await sleep(200);
+  }
+
+  async function runTests() {
+    document.getElementById('out').replaceChildren();
+    const style = getComputedStyle(document.documentElement);
+    check('Nhận khoảng tai thỏ và thanh kính từ app',
+      style.getPropertyValue('--dp-top') === '47px' && style.getPropertyValue('--dp-bottom') === '80px');
+    __duoplayApp.setInsets({ top: 0, left: 47 });
+    check('Đổi khoảng chừa khi xoay máy',
+      style.getPropertyValue('--dp-top') === '0px' && style.getPropertyValue('--dp-left') === '47px');
+    __duoplayApp.setInsets({ top: 47, left: 0 });
+
+    await (role === 'browse' ? testBrowse() : testPlayer());
+
+    const failed = document.querySelectorAll('.fail').length;
+    const total = document.querySelectorAll('#out li').length;
+    return `${total - failed}/${total} đạt`;
+  }
+</script>
+<button onclick="runTests()">Chạy kiểm thử</button>
+</html>
