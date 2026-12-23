@@ -1,0 +1,16 @@
+com.duoplay.app: 7085
+ĐẠT mở app ('Bài thử số 1', True)
+com.apple.Preferences: 7280
+ĐẠT app nằm nền ('Bài thử số 1', True)
+trả lời ngay: ('Bài thử số 1', False)
+ĐẠT Dừng ('Bài thử số 1', False)
+trả lời ngay: ('Bài thử số 1', True)
+ĐẠT Phát ('Bài thử số 1', True)
+trả lời ngay: ('Bài thử số 2', True)
+ĐẠT Bài tiếp theo ('Bài thử số 2', True)
+trả lời ngay: ('Bài thử số 1', True)
+ĐẠT Bài trước ('Bài thử số 1', True)
+trả lời ngay: ('Bài thử số 1', False)
+ĐẠT dừng ('Bài thử số 1', False)
+Bấm phát sau 45 giây tạm dừng: 0.5 giây sau nhận ('Bài thử số 1', True)
+ĐẠT vẫn đang phát ('Bài thử số 1', True)

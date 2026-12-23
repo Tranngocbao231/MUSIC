@@ -1,0 +1,24 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-23 12:05:54.377 Df DuoPlay[7085:6513] (Foundation) [dp] music track null
+2026-12-23 12:05:54.570 Df DuoPlay[7085:6513] (Foundation) [dp] music page closed
+2026-12-23 12:05:55.056 Df DuoPlay[7085:6513] (Foundation) [dp] music track {"id":"k6jscLH3p2g","list":"","title":"Bài thử số 1","artist":"Ca sĩ A","image":"https://i.ytimg.com/vi/k6jscLH3p2g/hqdefault.jpg","isPlaying":true,"position":0,"duration":200}
+2026-12-23 12:05:55.929 Df DuoPlay[7085:6513] (Foundation) [dp] music playing
+2026-12-23 12:05:55.929 Df DuoPlay[7085:6513] (Foundation) [dp] music demo playing 0.00s
+2026-12-23 12:05:56.072 Df DuoPlay[7085:6513] (Foundation) [dp] music level brightness,-0.1
+2026-12-23 12:05:56.075 Df DuoPlay[7085:6513] (Foundation) [dp] mức brightness 0.40
+2026-12-23 12:05:56.075 Df DuoPlay[7085:6513] (Foundation) [dp] music level volume,0.1
+2026-12-23 12:05:56.088 Df DuoPlay[7085:6513] (Foundation) [dp] music level volume,0.1
+2026-12-23 12:05:56.089 Df DuoPlay[7085:6513] (Foundation) [dp] music level end
+2026-12-23 12:06:20.993 Df DuoPlay[7085:6513] (Foundation) [dp] music track {"id":"k6jscLH3p2g","list":"","title":"Bài thử số 1","artist":"Ca sĩ A","image":"https://i.ytimg.com/vi/k6jscLH3p2g/hqdefault.jpg","isPlaying":false,"position":25,"duration":200}
+2026-12-23 12:06:21.003 Df DuoPlay[7085:6513] (Foundation) [dp] music demo pause 24.94s
+2026-12-23 12:06:22.441 Df DuoPlay[7085:6513] (Foundation) [dp] music playing
+2026-12-23 12:06:22.441 Df DuoPlay[7085:6513] (Foundation) [dp] music track {"id":"k6jscLH3p2g","list":"","title":"Bài thử số 1","artist":"Ca sĩ A","image":"https://i.ytimg.com/vi/k6jscLH3p2g/hqdefault.jpg","isPlaying":true,"position":25,"duration":200}
+2026-12-23 12:06:22.443 Df DuoPlay[7085:6513] (Foundation) [dp] music demo playing 24.97s
+2026-12-23 12:06:23.029 Df DuoPlay[7085:6513] (Foundation) [dp] music track {"id":"dQw4w9WgXcQ","list":"","title":"Bài thử số 2","artist":"Ca sĩ B","image":"https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg","isPlaying":true,"position":0,"duration":200}
+2026-12-23 12:06:23.635 Df DuoPlay[7085:6513] (Foundation) [dp] music track {"id":"k6jscLH3p2g","list":"","title":"Bài thử số 1","artist":"Ca sĩ A","image":"https://i.ytimg.com/vi/k6jscLH3p2g/hqdefault.jpg","isPlaying":true,"position":0,"duration":200}
+2026-12-23 12:06:24.338 Df DuoPlay[7085:6513] (Foundation) [dp] music track {"id":"k6jscLH3p2g","list":"","title":"Bài thử số 1","artist":"Ca sĩ A","image":"https://i.ytimg.com/vi/k6jscLH3p2g/hqdefault.jpg","isPlaying":false,"position":1,"duration":200}
+2026-12-23 12:06:24.347 Df DuoPlay[7085:6513] (Foundation) [dp] music demo pause 0.52s
+2026-12-23 12:06:56.044 Df DuoPlay[7085:6c86] (Foundation) [dp] giu-app phát im lặng: true
+2026-12-23 12:07:09.976 Df DuoPlay[7085:6513] (Foundation) [dp] music playing
+2026-12-23 12:07:09.979 Df DuoPlay[7085:6513] (Foundation) [dp] music track {"id":"k6jscLH3p2g","list":"","title":"Bài thử số 1","artist":"Ca sĩ A","image":"https://i.ytimg.com/vi/k6jscLH3p2g/hqdefault.jpg","isPlaying":true,"position":1,"duration":200}
+2026-12-23 12:07:09.986 Df DuoPlay[7085:6513] (Foundation) [dp] music demo playing 0.55s
