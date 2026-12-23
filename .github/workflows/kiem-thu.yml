@@ -1,7 +1,7 @@
 name: Chạy thử trên iPhone 12 giả lập
 
-# Cài app lên iPhone 12 giả lập chạy iOS 18.5, mở một bài hát, đưa app vào nền rồi quay lại.
-# Ảnh chụp và nhật ký nằm ở nhánh `anh-chup`, mỗi lần chạy thay bằng bộ mới.
+# Đặt widget thật lên màn hình chính của iPhone 12 giả lập (iOS 18.5), phát một trang nhạc giả rồi bấm
+# từng nút trên widget (App/Tests). Ảnh chụp và nhật ký nằm ở nhánh `anh-chup`, mỗi lần chạy thay bằng bộ mới.
 on:
   push:
     branches: [main]
@@ -22,18 +22,8 @@ jobs:
   chay-thu:
     runs-on: macos-15-intel
     timeout-minutes: 30
-    env:
-      APP: com.duoplay.app
-      GROUP: group.com.duoplay.app
     steps:
       - uses: actions/checkout@v4
-
-      # Khởi động máy giả lập ngay, để nó chạy song song với lúc biên dịch.
-      - name: Bật iPhone 12 (iOS 18.5)
-        run: |
-          device=$(xcrun simctl create "iPhone 12" com.apple.CoreSimulator.SimDeviceType.iPhone-12 com.apple.CoreSimulator.SimRuntime.iOS-18-5)
-          echo "DEVICE=$device" >> "$GITHUB_ENV"
-          xcrun simctl boot "$device"
 
       - name: Tạo project Xcode
         run: |
@@ -43,41 +33,31 @@ jobs:
           unzip -q "$zip" -d "$RUNNER_TEMP"
           "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
 
-      - name: Build cho máy giả lập
+      - name: Build
         run: |
-          xcodebuild build -quiet \
-            -project DuoPlay.xcodeproj -scheme DuoPlay -configuration Debug \
+          xcodebuild build-for-testing -quiet \
+            -project DuoPlay.xcodeproj -scheme DuoPlay \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=x86_64 CODE_SIGN_IDENTITY=-
 
-      - name: Cài và chạy
+      - name: Bật iPhone 12 (iOS 18.5)
+        run: |
+          device=$(xcrun simctl create "iPhone 12" com.apple.CoreSimulator.SimDeviceType.iPhone-12 com.apple.CoreSimulator.SimRuntime.iOS-18-5)
+          echo "DEVICE=$device" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$device" -b
+
+      - name: Thử widget
         run: |
           mkdir ket-qua
-          shot() { xcrun simctl io "$DEVICE" screenshot "ket-qua/$1.png"; }
-          xcrun simctl bootstatus "$DEVICE" -b
-          xcrun simctl install "$DEVICE" build/Build/Products/Debug-iphonesimulator/DuoPlay.app
+          TEST_RUNNER_OUT="$PWD/ket-qua" xcodebuild test-without-building \
+            -project DuoPlay.xcodeproj -scheme DuoPlay \
+            -destination "id=$DEVICE" -derivedDataPath build
 
-          xcrun simctl launch "$DEVICE" "$APP"
-          sleep 25; shot 1-trang-chu
-          xcrun simctl terminate "$DEVICE" "$APP"
-
-          # Giả như lần trước đang nghe bài này, rồi bấm nút phát trên widget.
-          shared=$(xcrun simctl get_app_container "$DEVICE" "$APP" "$GROUP")
-          echo '{"track":{"id":"k6jscLH3p2g","list":"","title":"?","artist":"?","image":"","isPlaying":false,"position":0,"duration":0},"updatedAt":0,"isReady":false}' > "$shared/now.json"
-          xcrun simctl launch "$DEVICE" "$APP" -open duoplay://music/play
-          sleep 35; shot 2-nhac
-          cp "$shared"/*.jpg "$shared/now.json" ket-qua/ || true
-
-          # Ra màn hình khác 8 giây rồi quay lại, để đo tiếng có bị ngắt không.
-          xcrun simctl launch "$DEVICE" com.apple.Preferences
-          sleep 8; shot 3-app-khac
-          xcrun simctl launch "$DEVICE" "$APP"
-          sleep 6; shot 4-quay-lai
-          xcrun simctl spawn "$DEVICE" log show --last 3m --style compact \
+      - name: Nhật ký
+        if: always()
+        run: |
+          mkdir -p ket-qua
+          xcrun simctl spawn "$DEVICE" log show --last 8m --style compact \
             --predicate 'process == "DuoPlay" AND eventMessage BEGINSWITH "[dp]"' > ket-qua/nhat-ky.txt
-
-          xcrun simctl terminate "$DEVICE" "$APP"
-          xcrun simctl launch "$DEVICE" "$APP" --widget
-          sleep 5; shot 5-widget
 
       - name: App có bị văng không
         if: always()

@@ -45,6 +45,7 @@ jobs:
           curl -fsSL -o "$zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
           echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $zip" | shasum -a 256 -c -
           unzip -q "$zip" -d "$RUNNER_TEMP"
+          echo "$APP_VERSION" > App/Resources/app-version.txt
           "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
 
       # Không ký ở đây: công cụ cài đặt (SideStore, Sideloadly...) sẽ ký bằng Apple ID của bạn.
@@ -71,12 +72,6 @@ jobs:
           # Nút trên widget cần phần mô tả này ở cả hai bên.
           test -d "$app/Metadata.appintents"
           test -d "$widget/Metadata.appintents"
-          # Ký tạm, chỉ để ghi quyền dùng vùng nhớ chung vào file. SideStore đọc quyền này, đăng ký nó
-          # với Apple rồi ký lại bằng Apple ID của bạn; thiếu nó thì widget không biết đang phát bài gì.
-          for bundle in "$widget" "$app"; do
-            codesign --force --sign - --entitlements App/DuoPlay.entitlements --generate-entitlement-der "$bundle"
-            codesign -d --entitlements - --xml "$bundle" | grep -q group.com.duoplay.app
-          done
           zip -qry DuoPlay.ipa Payload
 
       - uses: actions/upload-artifact@v4
@@ -114,7 +109,7 @@ jobs:
                       "size": os.path.getsize("DuoPlay.ipa"),
                       "minOSVersion": "17.0",
                   }],
-                  "appPermissions": {"entitlements": ["com.apple.security.application-groups"], "privacy": {}},
+                  "appPermissions": {"entitlements": [], "privacy": {}},
               }],
               "news": [],
           }
