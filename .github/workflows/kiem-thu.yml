@@ -53,7 +53,7 @@ jobs:
         run: |
           TEST_RUNNER_OUT="$PWD/ket-qua" xcodebuild test-without-building \
             -project DuoPlay.xcodeproj -scheme DuoPlay \
-            -destination "id=$DEVICE" -derivedDataPath build \
+            -destination "id=$DEVICE" -derivedDataPath build -collect-test-diagnostics never \
             2>&1 | tee ket-qua/thu.txt
 
       - name: Nhật ký
