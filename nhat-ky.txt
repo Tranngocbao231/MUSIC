@@ -1,0 +1,6 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-23 11:37:34.972 Df DuoPlay[8781:75ef] (Foundation) [dp] music track null
+2026-12-23 11:37:34.973 Df DuoPlay[8781:75ef] (Foundation) [dp] music page closed
+2026-12-23 11:37:37.250 Df DuoPlay[8781:75ef] (Foundation) [dp] music track {"id":"k6jscLH3p2g","list":"","title":"Bài thử số 1","artist":"Ca sĩ A","image":"https://i.ytimg.com/vi/k6jscLH3p2g/hqdefault.jpg","isPlaying":true,"position":0,"duration":200}
+2026-12-23 11:37:38.977 Df DuoPlay[8781:75ef] (Foundation) [dp] music playing
+2026-12-23 11:37:38.978 Df DuoPlay[8781:75ef] (Foundation) [dp] music demo playing 0.00s
