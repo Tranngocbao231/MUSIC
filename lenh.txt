@@ -1,0 +1,57 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-23 10:55:03.768 Df WidgetRenderer_Default[6424:5a8e] [com.apple.chrono:widgetRendererSession] Handle action: <LNAction: 0x60000261d980, identifier: MusicIntent, mangledTypeName: 13DuoPlayWidget11MusicIntentV, openAppWhenRun: NO, outputFlags: 0, outputType: (null), systemProtocols: <LNSystemProtocol: 0x6000002da1a0, typeName: AudioStartingAction>, parameters: (
+    "<LNProperty: 0x6000002da160, identifier: command, value: (String) toggle>"
+), url: (null), explicitAuthenticationPolicy: (null)
+2026-12-23 10:55:03.839 Df chronod[4161:bba1] [com.apple.chrono:widgetRendererServer] Received action <LNAction: 0x600002618780, identifier: MusicIntent, mangledTypeName: 13DuoPlayWidget11MusicIntentV, openAppWhenRun: NO, outputFlags: 0, outputType: (null), systemProtocols: <LNSystemProtocol: 0x6000002a4c00, typeName: AudioStartingAction>, parameters: (
+    "<LNProperty: 0x6000002a4780, identifier: command, value: (String) toggle>"
+), url: (null), explicitAuthenticationPolicy: (null) for interaction <WidgetRenderSession--7876421470881807246-scene::EEC45269-0DED-4AC0-9831-42961C1D3638::0x106850600-[com.duoplay.app::com.duoplay.app.widget:DuoPlayMusic:systemMedium::338.00/158.00/21.60:(null)~(null)]>
+2026-12-23 10:55:03.841 Df chronod[4161:bba1] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession--7876421470881807246-scene::EEC45269-0DED-4AC0-9831-42961C1D3638::0x106850600-[com.duoplay.app::com.duoplay.app.widget:DuoPlayMusic:systemMedium::338.00/158.00/21.60:(null)~(null)]>] Handle interaction: <LNAction: 0x600002618780, identifier: MusicIntent, mangledTypeName: 13DuoPlayWidget11MusicIntentV, openAppWhenRun: NO, outputFlags: 0, outputType: (null), systemProtocols: <LNSystemProtocol: 0x6000002a4c00, typeName: AudioStartingAction>, parameters: (
+    "<LNProperty: 0x6000002a4780, identifier: command, value: (String) toggle>"
+), url: (null), explicitAuthenticationPolicy: (null)
+2026-12-23 10:55:04.030 Df DuoPlay[12549:bbae] [com.apple.appintents:General] Found MusicIntent matching MusicIntent registered with AppManager
+2026-12-23 10:55:04.093 Df DuoPlay[12549:bbae] [com.apple.appintents:Execution] Building resolver: String → String:MusicIntent:command
+2026-12-23 10:55:08.217 Df chronod[4161:bcc7] [com.apple.chrono:interactions] Successfully ran action: <LNAction: 0x600002618780, identifier: MusicIntent, mangledTypeName: 13DuoPlayWidget11MusicIntentV, openAppWhenRun: NO, outputFlags: 0, outputType: (null), systemProtocols: <LNSystemProtocol: 0x6000002a4c00, typeName: AudioStartingAction>, parameters: (
+    "<LNProperty: 0x6000002a4780, identifier: command, value: (String) toggle>"
+), url: (null), explicitAuthenticationPolicy: (null)
+2026-12-23 10:55:18.901 Df WidgetRenderer_Default[6424:5a8e] [com.apple.chrono:widgetRendererSession] Handle action: <LNAction: 0x600002626160, identifier: MusicIntent, mangledTypeName: 13DuoPlayWidget11MusicIntentV, openAppWhenRun: NO, outputFlags: 0, outputType: (null), systemProtocols: <LNSystemProtocol: 0x6000002ed0e0, typeName: AudioStartingAction>, parameters: (
+    "<LNProperty: 0x6000002ee420, identifier: command, value: (String) toggle>"
+), url: (null), explicitAuthenticationPolicy: (null)
+2026-12-23 10:55:18.904 Df chronod[4161:bd12] [com.apple.chrono:widgetRendererServer] Received action <LNAction: 0x60000261df20, identifier: MusicIntent, mangledTypeName: 13DuoPlayWidget11MusicIntentV, openAppWhenRun: NO, outputFlags: 0, outputType: (null), systemProtocols: <LNSystemProtocol: 0x60000027eae0, typeName: AudioStartingAction>, parameters: (
+    "<LNProperty: 0x60000027ecc0, identifier: command, value: (String) toggle>"
+), url: (null), explicitAuthenticationPolicy: (null) for interaction <WidgetRenderSession--7876421470881807246-scene::EEC45269-0DED-4AC0-9831-42961C1D3638::0x106850600-[com.duoplay.app::com.duoplay.app.widget:DuoPlayMusic:systemMedium::338.00/158.00/21.60:(null)~(null)]>
+2026-12-23 10:55:18.905 Df chronod[4161:bd12] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession--7876421470881807246-scene::EEC45269-0DED-4AC0-9831-42961C1D3638::0x106850600-[com.duoplay.app::com.duoplay.app.widget:DuoPlayMusic:systemMedium::338.00/158.00/21.60:(null)~(null)]>] Handle interaction: <LNAction: 0x60000261df20, identifier: MusicIntent, mangledTypeName: 13DuoPlayWidget11MusicIntentV, openAppWhenRun: NO, outputFlags: 0, outputType: (null), systemProtocols: <LNSystemProtocol: 0x60000027eae0, typeName: AudioStartingAction>, parameters: (
+    "<LNProperty: 0x60000027ecc0, identifier: command, value: (String) toggle>"
+), url: (null), explicitAuthenticationPolicy: (null)
+2026-12-23 10:55:19.180 Df DuoPlay[12549:bccc] [com.apple.appintents:General] Found MusicIntent matching MusicIntent registered with AppManager
+2026-12-23 10:55:19.181 Df DuoPlay[12549:bccc] [com.apple.appintents:Execution] Building resolver: String → String:MusicIntent:command
+2026-12-23 10:55:19.862 Df chronod[4161:bd12] [com.apple.chrono:interactions] Successfully ran action: <LNAction: 0x60000261df20, identifier: MusicIntent, mangledTypeName: 13DuoPlayWidget11MusicIntentV, openAppWhenRun: NO, outputFlags: 0, outputType: (null), systemProtocols: <LNSystemProtocol: 0x60000027eae0, typeName: AudioStartingAction>, parameters: (
+    "<LNProperty: 0x60000027ecc0, identifier: command, value: (String) toggle>"
+), url: (null), explicitAuthenticationPolicy: (null)
+2026-12-23 10:55:29.951 Df WidgetRenderer_Default[6424:5a8e] [com.apple.chrono:widgetRendererSession] Handle action: <LNAction: 0x6000026189c0, identifier: MusicIntent, mangledTypeName: 13DuoPlayWidget11MusicIntentV, openAppWhenRun: NO, outputFlags: 0, outputType: (null), systemProtocols: <LNSystemProtocol: 0x6000002b8900, typeName: AudioStartingAction>, parameters: (
+    "<LNProperty: 0x6000002897a0, identifier: command, value: (String) next>"
+), url: (null), explicitAuthenticationPolicy: (null)
+2026-12-23 10:55:29.957 Df chronod[4161:bba1] [com.apple.chrono:widgetRendererServer] Received action <LNAction: 0x600002637540, identifier: MusicIntent, mangledTypeName: 13DuoPlayWidget11MusicIntentV, openAppWhenRun: NO, outputFlags: 0, outputType: (null), systemProtocols: <LNSystemProtocol: 0x600000309ec0, typeName: AudioStartingAction>, parameters: (
+    "<LNProperty: 0x600000309d80, identifier: command, value: (String) next>"
+), url: (null), explicitAuthenticationPolicy: (null) for interaction <WidgetRenderSession--7876421470881807246-scene::EEC45269-0DED-4AC0-9831-42961C1D3638::0x106850600-[com.duoplay.app::com.duoplay.app.widget:DuoPlayMusic:systemMedium::338.00/158.00/21.60:(null)~(null)]>
+2026-12-23 10:55:29.957 Df chronod[4161:bba1] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession--7876421470881807246-scene::EEC45269-0DED-4AC0-9831-42961C1D3638::0x106850600-[com.duoplay.app::com.duoplay.app.widget:DuoPlayMusic:systemMedium::338.00/158.00/21.60:(null)~(null)]>] Handle interaction: <LNAction: 0x600002637540, identifier: MusicIntent, mangledTypeName: 13DuoPlayWidget11MusicIntentV, openAppWhenRun: NO, outputFlags: 0, outputType: (null), systemProtocols: <LNSystemProtocol: 0x600000309ec0, typeName: AudioStartingAction>, parameters: (
+    "<LNProperty: 0x600000309d80, identifier: command, value: (String) next>"
+), url: (null), explicitAuthenticationPolicy: (null)
+2026-12-23 10:55:30.007 Df DuoPlay[12549:bce3] [com.apple.appintents:General] Found MusicIntent matching MusicIntent registered with AppManager
+2026-12-23 10:55:30.010 Df DuoPlay[12549:bce3] [com.apple.appintents:Execution] Building resolver: String → String:MusicIntent:command
+2026-12-23 10:55:31.399 Df chronod[4161:bcc6] [com.apple.chrono:interactions] Successfully ran action: <LNAction: 0x600002637540, identifier: MusicIntent, mangledTypeName: 13DuoPlayWidget11MusicIntentV, openAppWhenRun: NO, outputFlags: 0, outputType: (null), systemProtocols: <LNSystemProtocol: 0x600000309ec0, typeName: AudioStartingAction>, parameters: (
+    "<LNProperty: 0x600000309d80, identifier: command, value: (String) next>"
+), url: (null), explicitAuthenticationPolicy: (null)
+2026-12-23 10:56:00.518 Df WidgetRenderer_Default[6424:5a8e] [com.apple.chrono:widgetRendererSession] Handle action: <LNAction: 0x600002620240, identifier: MusicIntent, mangledTypeName: 13DuoPlayWidget11MusicIntentV, openAppWhenRun: NO, outputFlags: 0, outputType: (null), systemProtocols: <LNSystemProtocol: 0x6000002ebe40, typeName: AudioStartingAction>, parameters: (
+    "<LNProperty: 0x6000002ebe00, identifier: command, value: (String) toggle>"
+), url: (null), explicitAuthenticationPolicy: (null)
+2026-12-23 10:56:00.521 Df chronod[4161:bf4b] [com.apple.chrono:widgetRendererServer] Received action <LNAction: 0x600002618c60, identifier: MusicIntent, mangledTypeName: 13DuoPlayWidget11MusicIntentV, openAppWhenRun: NO, outputFlags: 0, outputType: (null), systemProtocols: <LNSystemProtocol: 0x60000030e680, typeName: AudioStartingAction>, parameters: (
+    "<LNProperty: 0x60000030ede0, identifier: command, value: (String) toggle>"
+), url: (null), explicitAuthenticationPolicy: (null) for interaction <WidgetRenderSession--7876421470881807246-scene::EEC45269-0DED-4AC0-9831-42961C1D3638::0x106850600-[com.duoplay.app::com.duoplay.app.widget:DuoPlayMusic:systemMedium::338.00/158.00/21.60:(null)~(null)]>
+2026-12-23 10:56:00.521 Df chronod[4161:bf4b] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession--7876421470881807246-scene::EEC45269-0DED-4AC0-9831-42961C1D3638::0x106850600-[com.duoplay.app::com.duoplay.app.widget:DuoPlayMusic:systemMedium::338.00/158.00/21.60:(null)~(null)]>] Handle interaction: <LNAction: 0x600002618c60, identifier: MusicIntent, mangledTypeName: 13DuoPlayWidget11MusicIntentV, openAppWhenRun: NO, outputFlags: 0, outputType: (null), systemProtocols: <LNSystemProtocol: 0x60000030e680, typeName: AudioStartingAction>, parameters: (
+    "<LNProperty: 0x60000030ede0, identifier: command, value: (String) toggle>"
+), url: (null), explicitAuthenticationPolicy: (null)
+2026-12-23 10:56:08.151 Df DuoPlay[14977:c118] [com.apple.appintents:General] Found MusicIntent matching MusicIntent registered with AppManager
+2026-12-23 10:56:08.181 Df DuoPlay[14977:c118] [com.apple.appintents:Execution] Building resolver: String → String:MusicIntent:command
+2026-12-23 10:56:08.306 Df chronod[4161:bff1] [com.apple.chrono:interactions] Successfully ran action: <LNAction: 0x600002618c60, identifier: MusicIntent, mangledTypeName: 13DuoPlayWidget11MusicIntentV, openAppWhenRun: NO, outputFlags: 0, outputType: (null), systemProtocols: <LNSystemProtocol: 0x60000030e680, typeName: AudioStartingAction>, parameters: (
+    "<LNProperty: 0x60000030ede0, identifier: command, value: (String) toggle>"
+), url: (null), explicitAuthenticationPolicy: (null)

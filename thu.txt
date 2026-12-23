@@ -1,0 +1,208 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project DuoPlay.xcodeproj -scheme DuoPlay -destination id=A3D2DC9A-F9D5-40FA-A8DC-A6ED714FDE0D -derivedDataPath build -collect-test-diagnostics never
+
+2026-12-23 10:52:01.954725+0000 DuoPlayTests-Runner[10744:36843] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-23 10:52:42.681.
+Test Suite 'DuoPlayTests.xctest' started at 2026-12-23 10:52:42.683.
+Test Suite 'WidgetTests' started at 2026-12-23 10:52:42.684.
+Test Case '-[DuoPlayTests.WidgetTests testWidget]' started.
+    t =     0.00s Start Test at 2026-12-23 10:52:42.686
+    t =    18.77s Set Up
+    t =    18.79s Open com.duoplay.app
+    t =    18.79s     Launch com.duoplay.app
+    t =    18.80s         Terminate com.duoplay.app:7740
+    t =    28.12s         Setting up automation session
+    t =    36.60s Waiting 60.0s for "Trang thử" StaticText to exist
+    t =    37.70s     Checking `Expect predicate `existsNoRetry == 1` for object "Trang thử" StaticText`
+    t =    37.70s         Checking existence of `"Trang thử" StaticText`
+    t =    40.11s         Capturing element debug description
+    t =    40.65s     Checking `Expect predicate `existsNoRetry == 1` for object "Trang thử" StaticText`
+    t =    40.65s         Checking existence of `"Trang thử" StaticText`
+    t =    41.17s         Capturing element debug description
+    t =    41.64s     Checking `Expect predicate `existsNoRetry == 1` for object "Trang thử" StaticText`
+    t =    41.64s         Checking existence of `"Trang thử" StaticText`
+    t =    45.01s         Capturing element debug description
+    t =    45.62s     Checking `Expect predicate `existsNoRetry == 1` for object "Trang thử" StaticText`
+    t =    45.62s         Checking existence of `"Trang thử" StaticText`
+    t =    50.95s Requesting snapshot of accessibility hierarchy for app with pid 4094
+    t =    51.74s Requesting snapshot of accessibility hierarchy for app with pid 4094
+    t =    51.95s Pressing Home button
+    t =    55.55s Waiting 20.0s for "DuoPlay" Icon to exist
+    t =    56.58s     Checking `Expect predicate `existsNoRetry == 1` for object "DuoPlay" Icon`
+    t =    56.58s         Checking existence of `"DuoPlay" Icon`
+    t =    62.30s Press "DuoPlay" Icon for 1.5 seconds
+    t =    62.30s     Find the "DuoPlay" Icon
+    t =    62.69s     Check for interrupting elements affecting "DuoPlay" Icon
+    t =    62.90s     Synthesize event
+    t =    76.01s Waiting 8.0s for Any (First Match) to exist
+    t =    77.10s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    77.10s         Checking existence of `Any (First Match)`
+    t =    77.93s         Capturing element debug description
+    t =    78.02s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    78.02s         Checking existence of `Any (First Match)`
+    t =    78.58s         Capturing element debug description
+    t =    79.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    79.09s         Checking existence of `Any (First Match)`
+    t =    79.62s         Capturing element debug description
+    t =    80.04s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    80.04s         Checking existence of `Any (First Match)`
+    t =    80.55s         Capturing element debug description
+    t =    81.07s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    81.07s         Checking existence of `Any (First Match)`
+    t =    81.50s         Capturing element debug description
+    t =    82.11s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    82.11s         Checking existence of `Any (First Match)`
+    t =    82.54s         Capturing element debug description
+    t =    83.07s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    83.08s         Checking existence of `Any (First Match)`
+    t =    83.81s         Capturing element debug description
+    t =    84.02s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    84.02s         Checking existence of `Any (First Match)`
+    t =    84.33s         Capturing element debug description
+    t =    84.34s     Checking existence of `Any (First Match)`
+    t =    85.35s Collecting debug information to assist test failure triage
+    t =    85.35s     Requesting snapshot of accessibility hierarchy for app with pid 4094
+    t =    92.40s Requesting snapshot of accessibility hierarchy for app with pid 4094
+    t =    93.44s Requesting snapshot of accessibility hierarchy for app with pid 4094
+    t =    93.57s Pressing Home button
+    t =   104.04s Waiting 20.0s for "DuoPlay" Icon to exist
+    t =   105.09s     Checking `Expect predicate `existsNoRetry == 1` for object "DuoPlay" Icon`
+    t =   105.09s         Checking existence of `"DuoPlay" Icon`
+    t =   105.40s Press "DuoPlay" Icon for 1.5 seconds
+    t =   105.40s     Find the "DuoPlay" Icon
+    t =   105.79s     Check for interrupting elements affecting "DuoPlay" Icon
+    t =   105.95s     Synthesize event
+    t =   110.30s Waiting 8.0s for Any (First Match) to exist
+    t =   111.39s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   111.39s         Checking existence of `Any (First Match)`
+    t =   112.55s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   112.57s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   112.66s Tap Any (First Match)
+    t =   112.66s     Find the Any (First Match)
+    t =   113.86s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   113.87s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   113.90s     Check for interrupting elements affecting "Medium-sized widget" Button
+    t =   114.10s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   114.10s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   114.14s     Synthesize event
+    t =   119.78s Requesting snapshot of accessibility hierarchy for app with pid 4094
+    t =   124.54s Requesting snapshot of accessibility hierarchy for app with pid 4094
+    t =   125.19s Waiting 30.0s for "Bài thử số 1" StaticText to exist
+    t =   126.20s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 1" StaticText`
+    t =   126.20s         Checking existence of `"Bài thử số 1" StaticText`
+    t =   127.31s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   127.51s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   130.65s Requesting snapshot of accessibility hierarchy for app with pid 4094
+    t =   135.75s Requesting snapshot of accessibility hierarchy for app with pid 4094
+    t =   136.70s Checking existence of `"Dừng" Button`
+    t =   138.64s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   138.74s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   138.77s Tap "Dừng" Button
+    t =   138.77s     Find the "Dừng" Button
+    t =   140.43s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   140.50s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   140.53s     Check for interrupting elements affecting "Dừng" Button
+    t =   141.03s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   141.07s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   141.09s     Synthesize event
+    t =   141.61s Waiting 20.0s for "Phát" Button to exist
+    t =   142.64s     Checking `Expect predicate `existsNoRetry == 1` for object "Phát" Button`
+    t =   142.64s         Checking existence of `"Phát" Button`
+    t =   144.75s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   144.81s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   144.84s         Capturing element debug description
+    t =   145.68s     Checking `Expect predicate `existsNoRetry == 1` for object "Phát" Button`
+    t =   145.68s         Checking existence of `"Phát" Button`
+    t =   147.80s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   148.05s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   149.64s Requesting snapshot of accessibility hierarchy for app with pid 4094
+    t =   153.07s Requesting snapshot of accessibility hierarchy for app with pid 4094
+    t =   153.68s Checking existence of `"Phát" Button`
+    t =   154.59s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   154.63s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   154.65s Tap "Phát" Button
+    t =   154.65s     Find the "Phát" Button
+    t =   155.62s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   155.65s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   155.67s     Check for interrupting elements affecting "Phát" Button
+    t =   156.18s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   156.21s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   156.22s     Synthesize event
+    t =   157.04s Waiting 20.0s for "Dừng" Button to exist
+    t =   158.06s     Checking `Expect predicate `existsNoRetry == 1` for object "Dừng" Button`
+    t =   158.06s         Checking existence of `"Dừng" Button`
+    t =   159.99s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   160.06s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   161.11s Checking existence of `"Bài tiếp theo" Button`
+    t =   163.66s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   163.72s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   163.77s Tap "Bài tiếp theo" Button
+    t =   163.78s     Find the "Bài tiếp theo" Button
+    t =   166.17s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   166.38s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   166.40s     Check for interrupting elements affecting "Bài tiếp theo" Button
+    t =   166.68s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   166.73s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   167.01s     Synthesize event
+    t =   167.89s Waiting 20.0s for "Bài thử số 2" StaticText to exist
+    t =   168.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 2" StaticText`
+    t =   168.94s         Checking existence of `"Bài thử số 2" StaticText`
+    t =   170.73s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   170.94s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   175.36s Requesting snapshot of accessibility hierarchy for app with pid 4094
+    t =   180.78s Requesting snapshot of accessibility hierarchy for app with pid 4094
+    t =   181.45s Terminate com.duoplay.app:12549
+    t =   194.47s Checking existence of `"Dừng" Button`
+    t =   195.48s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   195.53s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   195.55s Tap "Dừng" Button
+    t =   195.55s     Find the "Dừng" Button
+    t =   196.90s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   196.95s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   196.96s     Check for interrupting elements affecting "Dừng" Button
+    t =   197.17s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   197.21s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   197.26s     Synthesize event
+    t =   198.38s Waiting 30.0s for "Dừng" Button to not exist
+    t =   199.47s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   199.47s         Checking existence of `"Dừng" Button`
+    t =   201.25s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   201.30s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   201.31s         Capturing element debug description
+    t =   201.40s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   201.40s         Checking existence of `"Dừng" Button`
+    t =   202.64s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   202.71s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   202.73s         Capturing element debug description
+    t =   203.46s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   203.46s         Checking existence of `"Dừng" Button`
+    t =   204.82s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   204.86s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   204.90s         Capturing element debug description
+    t =   205.43s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   205.44s         Checking existence of `"Dừng" Button`
+    t =   206.88s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   206.92s Ignoring failure to get hierarchy for remote element in process 14608 (Error getting main window kAXErrorServerNotFound)
+    t =   207.83s Requesting snapshot of accessibility hierarchy for app with pid 4094
+    t =   209.53s Requesting snapshot of accessibility hierarchy for app with pid 4094
+    t =   209.79s Tear Down
+    t =   210.14s     Requesting snapshot of accessibility hierarchy for app with pid 4094
+    t =   211.80s     Requesting snapshot of accessibility hierarchy for app with pid 4094
+Test Case '-[DuoPlayTests.WidgetTests testWidget]' passed (214.813 seconds).
+Test Suite 'WidgetTests' passed at 2026-12-23 10:56:17.499.
+	 Executed 1 test, with 0 failures (0 unexpected) in 214.813 (214.816) seconds
+Test Suite 'DuoPlayTests.xctest' passed at 2026-12-23 10:56:17.500.
+	 Executed 1 test, with 0 failures (0 unexpected) in 214.813 (214.818) seconds
+Test Suite 'All tests' passed at 2026-12-23 10:56:17.501.
+	 Executed 1 test, with 0 failures (0 unexpected) in 214.813 (214.820) seconds
+2026-12-23 10:56:18.152 xcodebuild[8628:30718] [MT] IDETestOperationsObserverDebug: 310.642 elapsed -- Testing started completed.
+2026-12-23 10:56:18.152 xcodebuild[8628:30718] [MT] IDETestOperationsObserverDebug: 0.079 sec, +0.079 sec -- start
+2026-12-23 10:56:18.152 xcodebuild[8628:30718] [MT] IDETestOperationsObserverDebug: 310.642 sec, +310.563 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/MUSIC/MUSIC/build/Logs/Test/Test-DuoPlay-2026.12.23_10-51-05-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
