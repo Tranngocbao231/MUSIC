@@ -63,59 +63,27 @@ final class WidgetTests: XCTestCase {
 
     // MARK: Thêm widget
 
+    /// iOS 18: giữ biểu tượng app rồi chọn cỡ, biểu tượng biến thành widget ngay tại chỗ. App vừa cài xong thì
+    /// iOS chưa biết app có widget nên bảng chưa có mục chọn cỡ: đóng lại rồi thử tiếp.
     private func addWidget() {
-        // iOS 18: giữ biểu tượng app rồi chọn cỡ, biểu tượng biến thành widget ngay tại chỗ.
         let icon = home.icons["DuoPlay"].firstMatch
-        XCTAssert(icon.waitForExistence(timeout: 20), "Không thấy biểu tượng DuoPlay")
-        icon.press(forDuration: 1.5)
-        sleep(3)
-        record("0-giu-bieu-tuong")
         let medium = home.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS[c] 'medium' OR identifier CONTAINS[c] 'medium'")).firstMatch
-        if medium.exists {
-            medium.tap()
-            sleep(3)
-            record("0-da-doi-co")
-        } else {
-            home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65)).tap() // đóng bảng vừa mở
-            sleep(2)
-            addWidgetFromGallery()
+        for attempt in 1...8 {
+            XCTAssert(icon.waitForExistence(timeout: 20), "Không thấy biểu tượng DuoPlay")
+            icon.press(forDuration: 1.5)
+            if medium.waitForExistence(timeout: 8) {
+                medium.tap()
+                sleep(3)
+                record("0-da-doi-co")
+                return
+            }
+            record("0-chua-co-widget-\(attempt)")
+            XCUIDevice.shared.press(.home)
+            sleep(10)
         }
+        XCTFail("Bảng của biểu tượng không có mục chọn cỡ widget")
     }
-
-    private func addWidgetFromGallery() {
-        let edit = home.buttons["Edit"].firstMatch
-        for y in [0.62, 0.72, 0.5] where !edit.exists {
-            home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)).press(forDuration: 1.5)
-            _ = edit.waitForExistence(timeout: 5)
-        }
-        tap(edit)
-        record("0-bam-sua")
-        tap(home.buttons["Add Widget"].firstMatch)
-        let search = home.searchFields.firstMatch
-        tap(search)
-        search.typeText("DuoPlay")
-        sleep(3)
-        record("0-tim-widget")
-        let results = home.staticTexts.matching(identifier: "DuoPlay").allElementsBoundByIndex
-            + home.cells.matching(NSPredicate(format: "label CONTAINS 'DuoPlay'")).allElementsBoundByIndex
-        guard let result = results.last(where: \.isHittable) else { return XCTFail("Không tìm thấy widget DuoPlay") }
-        result.tap()
-        sleep(3)
-        home.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5))
-            .press(forDuration: 0.05, thenDragTo: home.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)))
-        sleep(2)
-        record("0-chon-co")
-        tap(home.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch)
-        tap(home.buttons["Done"].firstMatch)
-    }
-
-    private func tap(_ element: XCUIElement) {
-        XCTAssert(element.waitForExistence(timeout: 20), "Không thấy \(element)")
-        element.tap()
-        sleep(2)
-    }
-
     // MARK: Phụ trợ
 
     /// XCTest chờ màn hình đứng yên sau mỗi lần chạm. Ở chế độ sửa, biểu tượng rung liên tục nên nó chờ gần
