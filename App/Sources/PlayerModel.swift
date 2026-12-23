@@ -73,8 +73,11 @@ final class PlayerModel: ObservableObject {
     let player = WebTab(role: .player)
     let music = WebTab(role: .music)
     let updater = Updater()
+    private let widget = WidgetBridge()
 
     private var files = WebFiles.current()
+    /// Xong khi bộ lọc đã gắn vào các trang; trước đó không được nạp trang nào.
+    private var filtersReady: Task<Void, Never>?
     private var rules: WKContentRuleList?
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
     private var tabs: [WebTab] { [browse, player, music] }
@@ -96,9 +99,15 @@ final class PlayerModel: ObservableObject {
             }
         }
 
-        Task {
+        MusicRemote.handler = { [weak self] command in await self?.perform(command) }
+
+        let filtersReady = Task {
             rules = await Self.compileRules(files.blocklist)
             installFilters()
+        }
+        self.filtersReady = filtersReady
+        Task {
+            await filtersReady.value
             tab(selected).loadIfNeeded()
             // Bản tải về lúc này để dành cho lần mở sau, không làm gián đoạn người dùng.
             await updater.check()
@@ -112,6 +121,9 @@ final class PlayerModel: ObservableObject {
     // MARK: Tin nhắn từ trang web
 
     private func handle(_ name: String, _ value: String, from tab: WebTab) {
+        #if DEBUG
+        NSLog("[dp] %@ %@ %@", tab.role.rawValue, name, value) // kiem-thu.yml đọc để đo khoảng lặng
+        #endif
         switch name {
         case "playing":
             // Trang tải xong sau khi người dùng đã đóng video.
@@ -135,7 +147,11 @@ final class PlayerModel: ObservableObject {
         case "scrub": isScrubbing = value == "on"
         case "swap": openInOtherService(from: tab)
         case "section": section = value
-        case "page": isMusicPageOpen = value == "open"
+        case "page":
+            isMusicPageOpen = value == "open"
+            // Ở trang bài đang phát, vuốt xuống là để thu nhỏ chứ không phải "kéo để tải lại".
+            music.webView.scrollView.bounces = !isMusicPageOpen
+        case "track": widget.receive(value)
         case "share":
             if let url = URL(string: value) { shareRequests.send(url) }
         default: break
@@ -197,6 +213,47 @@ final class PlayerModel: ObservableObject {
         }
     }
 
+    // MARK: Widget
+
+    /// Nút trên widget. Kết thúc sau khi trang đã đổi trạng thái, vì ngay sau đó iOS vẽ lại widget.
+    private func perform(_ command: MusicCommand) async {
+        guard let now = widget.now, now.isReady else { widget.close(); return }
+        let wasPlaying = now.track.isPlaying
+        let revision = widget.revision
+        switch command {
+        case .toggle: music.runApp(wasPlaying ? "pause()" : "play()")
+        case .next: music.runApp("next()")
+        case .previous: music.runApp("previous()")
+        }
+        for _ in 0..<30 where widget.revision == revision {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
+        // iOS không cho phát khi app nằm nền quá lâu: đổi nút trên widget thành mở app.
+        if command == .toggle, !wasPlaying, widget.revision == revision { widget.close() }
+        await widget.finishSaving()
+    }
+
+    /// Chạm vào widget: mở tab Nhạc, và phát tiếp nếu bấm nút phát.
+    func openLink(_ link: URL) {
+        guard link.scheme == MusicLink.open.scheme, link.host == MusicLink.open.host else { return }
+        let wantsPlay = link.path == MusicLink.play.path
+        Task {
+            await filtersReady?.value
+            showsSettings = false
+            if wantsPlay {
+                if widget.now?.isReady == true { music.runApp("play()") }
+                else if let page = widget.now?.track.page { music.load(page) }
+            }
+            if dock == .expanded { dock = .mini }
+            selected = .music
+        }
+    }
+
+    /// App sắp bị đóng: báo cho widget biết bấm phát là phải mở lại app.
+    func willTerminate() {
+        widget.close()
+    }
+
     // MARK: Vòng đời app
 
     /// Gọi khi vuốt về màn hình chính: PiP phải bật trước khi app vào nền hẳn.
@@ -213,10 +270,9 @@ final class PlayerModel: ObservableObject {
             self?.endBackgroundTask()
         }
         Task {
-            for _ in 0..<5 {
-                for tab in tabs { tab.run("keepPlaying()") }
-                try? await Task.sleep(nanoseconds: 500_000_000)
-            }
+            // Nhắc dày ở giây đầu, đúng lúc iOS dừng video: nhắc càng sớm thì khoảng lặng càng ngắn.
+            await keepPlaying(every: 50_000_000, times: 24)
+            await keepPlaying(every: 250_000_000, times: 12)
             endBackgroundTask()
         }
     }
@@ -224,6 +280,15 @@ final class PlayerModel: ObservableObject {
     func didReturn() {
         for tab in tabs { tab.run("leaveAutoPiP()") }
         if dock == .expanded { OrientationController.shared.resume() }
+        Task { await keepPlaying(every: 50_000_000, times: 24) }
+    }
+
+    /// Trang tự biết lúc nào không nên phát lại, ví dụ khi người dùng vừa bấm dừng.
+    private func keepPlaying(every interval: UInt64, times: Int) async {
+        for _ in 0..<times {
+            for tab in tabs { tab.run("keepPlaying()") }
+            try? await Task.sleep(nanoseconds: interval)
+        }
     }
 
     private func endBackgroundTask() {
