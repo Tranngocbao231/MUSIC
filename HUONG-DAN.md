@@ -28,9 +28,20 @@ Nếu iOS hỏi mở bằng app YouTube, chọn ở lại Safari.
 
 Máy Windows không build được app iOS, nên dùng máy Mac miễn phí của GitHub:
 
-1. Tạo một repository **riêng tư** trên GitHub.
+1. Tạo một repository **công khai** trên GitHub. Nút cập nhật trong app đọc thẳng từ đó nên để riêng tư là không
+   dùng được. Trong project không có mật khẩu hay thông tin cá nhân nào. Nếu repository không phải
+   `Tranngocbao231/MUSIC` thì sửa dòng `repository` trong `App/Sources/Updater.swift`.
 2. Chọn **Add file > Upload files**, kéo thả tất cả file và thư mục của project vào, kể cả `.github`.
-3. Mở tab **Actions > Build IPA**, chờ chạy xong rồi tải **DuoPlay-ipa** và giải nén ra `DuoPlay.ipa`.
+3. Mở tab **Actions > Build IPA**, chờ chạy xong rồi tải `DuoPlay.ipa` ở mục **Releases** của repository.
+
+Nếu GitHub không tự build:
+
+- **Tab Actions không có "Build IPA"**: file build chưa nằm đúng chỗ. Ở trang chính của repository, chọn
+  **Add file > Create new file**, gõ tên `.github/workflows/build.yml`, dán nội dung file cùng tên trong
+  thư mục này rồi bấm **Commit changes**. GitHub sẽ build ngay sau đó.
+- **Có "Build IPA" nhưng chưa chạy lần nào**: mở nó và bấm **Run workflow**.
+- **Actions báo đang bị tắt**: vào **Settings > Actions > General**, chọn cho phép chạy.
+- **Có chạy nhưng dấu đỏ**: bấm vào lần chạy đó, mở bước bị đỏ và đọc dòng `error`.
 
 ## Cách B: tài khoản Apple Developer
 
@@ -48,15 +59,44 @@ Máy Windows không build được app iOS, nên dùng máy Mac miễn phí củ
 SideStore chỉ tự làm mới khi LocalDevVPN đang kết nối. Nếu chính SideStore hết hạn, phải cắm máy tính chạy
 lại iloader. Tài khoản miễn phí chỉ giữ được 3 app cùng lúc. Nên dùng một Apple ID phụ.
 
+## Cập nhật ngay trên điện thoại
+
+Bấm **Cài đặt > Kiểm tra cập nhật** trong app. Có hai loại:
+
+- **Giao diện, trình phát, bộ lọc quảng cáo**: app tự tải từ GitHub, không phải cài lại. App cũng tự kiểm tra mỗi
+  lần mở và dùng bản mới từ lần mở sau. Nếu bản mới có lỗi, bấm **Quay về giao diện gốc**.
+- **Bản app mới**: nút răng cưa có chấm đỏ. Bấm **Cài bản … bằng SideStore**, SideStore sẽ tải, ký và cài đè. Cần cài
+  app theo cách C và bật LocalDevVPN. Cài theo cách B thì vẫn phải dùng máy tính.
+
+Khi sửa file trong `App/Resources`, nhớ tăng số `version` trong `web.json` thì app mới nhận ra bản mới. Khi sửa code
+Swift, GitHub tự build và tạo bản phát hành.
+
 ## Dùng app
 
-- Thanh dưới cùng: **Video / Nhạc**, chuyển bài sang bên kia, cửa sổ nổi, cài đặt.
-- Ở tab Nhạc, thanh có thêm **Trộn bài** và **Lặp lại** (tắt, cả danh sách, một bài). Nút có nền sẫm là đang bật.
-  Trộn bài dùng cho playlist và album; bấm vào sẽ chuyển sang bài khác. Danh sách YouTube tự tạo từ một bài lẻ
+- Thanh dưới cùng bắt đầu bằng hai nút **Video / Nhạc**. Bên Video có Trang chủ, Shorts, Đăng ký, Bạn. Bên Nhạc có Trộn
+  bài, Lặp lại, Mở video (chuyển bài đang nghe sang YouTube) và Cửa sổ nổi. Nút có nền sẫm là đang bật.
+- Trộn bài dùng cho playlist và album; bấm vào sẽ chuyển sang bài khác. Danh sách YouTube tự tạo từ một bài lẻ
   có thể không trộn được.
 - Hai bên dùng chung đăng nhập. Phát bên này thì bên kia tự dừng.
 - Vuốt về màn hình chính là video tự thành cửa sổ nổi. Bài chỉ có tiếng thì phát nền.
 - **Cài đặt** trong app hiện ngày chữ ký hết hạn.
+
+Khi xem video:
+
+| Thao tác | Kết quả |
+|---|---|
+| Chạm | Hiện hoặc ẩn các nút |
+| Chạm đúp bên trái / bên phải | Lùi / tới 10 giây, chạm thêm thì cộng dồn |
+| Giữ | Chạy 2x, thả ra về tốc độ cũ |
+| Kéo xuống (cầm dọc) | Thu nhỏ về góc dưới bên phải, trang chủ vẫn ở chỗ đang xem |
+| Chạm hoặc kéo khung nhỏ lên | Mở lại |
+| Vuốt khung nhỏ sang ngang hoặc xuống | Đóng video |
+| Xoay máy, vuốt lên, hoặc nút ⤢ | Toàn màn hình |
+| Chụm hai ngón khi toàn màn hình | Phóng đầy màn hình |
+| Nút răng cưa trên video | Chất lượng, tốc độ, phụ đề, lặp lại, hẹn giờ tắt |
+
+Video xoay theo tay cầm kể cả khi iPhone đang khoá xoay. Nếu hay nằm xem thì tắt **Tự xoay ngang khi xem video**
+trong Cài đặt. Truyền lên TV (Cast) và tải video về máy không có trong app.
 
 ## Giao diện kính
 
@@ -71,6 +111,7 @@ lại iloader. Tài khoản miễn phí chỉ giữ được 3 app cùng lúc. N
 
 - **Video xoay mãi hoặc báo lỗi**: tắt "Chặn quảng cáo" trong Cài đặt để thử. YouTube thay đổi thường xuyên
   nên bộ lọc có lúc phải cập nhật; phần này nằm trong `duoplay.user.js` và `blocklist.json`.
+- **Các nút trên video biến mất hoặc nằm sai chỗ**: YouTube đã đổi trang. Phần này nằm trong `app.js`.
 - **Google không cho đăng nhập** ("trình duyệt không an toàn"): Google đôi khi chặn đăng nhập trong app nhúng.
   Khi đó dùng app không đăng nhập, hoặc dùng cách A.
 - **Video thường không phát được bên Nhạc**: YouTube Music chỉ có một phần video của YouTube.
@@ -79,5 +120,5 @@ Chặn quảng cáo trái với điều khoản của YouTube, và app này khô
 
 ## Kiểm thử script
 
-Chạy `python -m http.server 8765` trong thư mục project, mở `http://localhost:8765/tests/` rồi bấm
-**Chạy kiểm thử**.
+Chạy `python -m http.server 8765` trong thư mục project, mở `http://localhost:8765/tests/` (chặn quảng cáo, phát nền)
+và `http://localhost:8765/tests/app.html` (trình phát) rồi bấm **Chạy kiểm thử**.
