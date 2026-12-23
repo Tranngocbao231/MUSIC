@@ -41,4 +41,6 @@ enum WidgetChannel {
     static let host = NWEndpoint.Host.ipv4(.loopback)
     static let port: NWEndpoint.Port = 47823
     static let nowRequest = "now"
+    /// Tạm dừng quá lâu thì app thôi thức chờ, đỡ tốn pin. Lúc đó nút phát của widget đổi thành mở app.
+    static let longestPause: TimeInterval = 2 * 60 * 60
 }
