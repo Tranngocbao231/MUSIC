@@ -1,0 +1,56 @@
+name: Build IPA
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # Tìm project.yml, kể cả khi project được tải lên trong một thư mục con.
+      - name: Tìm project
+        run: |
+          file=$(find . -name project.yml | head -n 1)
+          if [ -z "$file" ]; then
+            echo "::error::Không thấy project.yml. Hãy tải lên cả project.yml và thư mục App."
+            exit 1
+          fi
+          echo "PROJECT_DIR=$(dirname "$file")" >> "$GITHUB_ENV"
+
+      - name: Tạo project Xcode
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      # Không ký ở đây: công cụ cài đặt (SideStore, Sideloadly...) sẽ ký bằng Apple ID của bạn.
+      - name: Build
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          xcodebuild build \
+            -project DuoPlay.xcodeproj \
+            -scheme DuoPlay \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Đóng gói IPA
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/DuoPlay.app Payload/
+          zip -qry DuoPlay.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DuoPlay-ipa
+          path: ${{ env.PROJECT_DIR }}/DuoPlay.ipa
+          if-no-files-found: error
