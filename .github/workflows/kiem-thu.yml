@@ -34,10 +34,13 @@ jobs:
           "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
 
       - name: Build
+        shell: bash # để lỗi của xcodebuild không bị `tee` che mất
         run: |
+          mkdir ket-qua
           xcodebuild build-for-testing -quiet \
             -project DuoPlay.xcodeproj -scheme DuoPlay \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=x86_64 CODE_SIGN_IDENTITY=-
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=x86_64 CODE_SIGN_IDENTITY=- \
+            2>&1 | tee ket-qua/build.txt
 
       - name: Bật iPhone 12 (iOS 18.5)
         run: |
@@ -46,16 +49,16 @@ jobs:
           xcrun simctl bootstatus "$device" -b
 
       - name: Thử widget
+        shell: bash
         run: |
-          mkdir ket-qua
           TEST_RUNNER_OUT="$PWD/ket-qua" xcodebuild test-without-building \
             -project DuoPlay.xcodeproj -scheme DuoPlay \
-            -destination "id=$DEVICE" -derivedDataPath build
+            -destination "id=$DEVICE" -derivedDataPath build \
+            2>&1 | tee ket-qua/thu.txt
 
       - name: Nhật ký
-        if: always()
+        if: always() && env.DEVICE
         run: |
-          mkdir -p ket-qua
           xcrun simctl spawn "$DEVICE" log show --last 8m --style compact \
             --predicate 'process == "DuoPlay" AND eventMessage BEGINSWITH "[dp]"' > ket-qua/nhat-ky.txt
 
