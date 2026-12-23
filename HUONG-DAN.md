@@ -81,9 +81,14 @@ Swift, GitHub tự build và tạo bản phát hành.
   bài, Lặp lại và Mở video (chuyển bài đang nghe sang YouTube). Nút có nền sẫm là đang bật.
 - Bên Nhạc chỉ tải tiếng, video ca nhạc hiện ảnh bìa đứng yên cho đỡ tốn 5G. Muốn xem hình thì bấm **Mở video**, hoặc tắt
   **Tab Nhạc chỉ phát tiếng** trong Cài đặt (khi đó có thêm nút Cửa sổ nổi).
-- Trang chủ bên Video: bấm lại nút **Trang chủ** khi đang ở đầu trang (hoặc kéo xuống) để lấy đề xuất mới. Video tự phát
-  thử không bị tính là đã xem. Trang chủ ẩn video đăng từ 8 năm trước trở lên và video có "chủ tịch", "siêu nhân" trong tiêu
-  đề; đổi ở dòng `hiddenYears`, `hiddenWords` đầu file `App/Resources/app.js`.
+- Trang chủ bên Video chỉ hiện video hợp gu: của kênh đã xem trong hai tuần trước (app tự đọc từ "Video đã xem", không tính
+  tuần này, chỉ lưu trên máy) hoặc đúng thể loại hay xem. Video lạ, video cũ từ 8 năm của kênh lạ, và video có "chủ tịch",
+  "siêu nhân" trong tiêu đề được ẩn đi, không bị xoá. Muốn xem đủ thì chọn mục khác ở hàng trên cùng, ví dụ **Đề xuất mới**.
+  Đổi danh sách ở `favoriteWords`, `hiddenWords`, `hiddenYears` đầu file `App/Resources/app.js`.
+- Bấm lại nút **Trang chủ** khi đang ở đầu trang (hoặc kéo xuống) để lấy đề xuất mới. Video tự phát thử trên trang chủ không
+  bị tính là đã xem.
+- Bên Nhạc hỏi trước thông tin của các bài đang thấy trên màn hình để chọn bài là phát nhanh hơn. Mỗi bài khoảng 50 KB,
+  tối đa 40 bài trong 10 phút (khoảng 2 MB).
 - Trộn bài dùng cho playlist và album; bấm vào sẽ chuyển sang bài khác. Danh sách YouTube tự tạo từ một bài lẻ
   có thể không trộn được.
 - Hai bên dùng chung đăng nhập. Phát bên này thì bên kia tự dừng.
@@ -137,6 +142,8 @@ Giữ ngón tay ở màn hình chính, bấm **Sửa > Thêm tiện ích**, tìm
 
 - **iOS 17 và 18** (máy bạn là 18.5): kính tự dựng, gồm lớp mờ, vệt sáng ở mép và viền tối. Kéo thanh
   **Trong / Mờ** trong Cài đặt để chỉnh. Kính này không bẻ cong hình phía sau như kính thật của Apple.
+- Các trang bên trong (danh sách, nút, chip, bảng chọn, tìm kiếm, bình luận) cũng là kính, mỗi dòng một khung. Bên Nhạc, nền
+  lấy màu từ ảnh bìa bài đang phát. Phần này nằm trong `App/Resources/app.js`, YouTube đổi trang thì có thể phải sửa lại.
 - **iOS 26 trở lên**: tự chuyển sang Liquid Glass của hệ thống. Trên iOS 27, độ trong chỉnh ở phần cài đặt
   Liquid Glass của máy.
 - Bật **Giảm độ trong suốt** trong phần Trợ năng của iOS thì kính tự dựng đổi thành nền đặc.
