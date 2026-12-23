@@ -261,7 +261,10 @@ final class DockView: UIView, UIGestureRecognizerDelegate {
         look.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 14, weight: .bold)
         look.baseForegroundColor = .white
         look.contentInsets = .zero
-        look.background.backgroundColor = UIColor.black.withAlphaComponent(0.5)
+        look.background.visualEffect = UIBlurEffect(style: .systemUltraThinMaterialDark)
+        look.background.backgroundColor = UIColor.black.withAlphaComponent(0.2)
+        look.background.strokeColor = UIColor.white.withAlphaComponent(0.4)
+        look.background.strokeWidth = 0.5
         look.background.cornerRadius = 16
         look.background.backgroundInsets = NSDirectionalEdgeInsets(top: 6, leading: 6, bottom: 6, trailing: 6)
         look.cornerStyle = .fixed

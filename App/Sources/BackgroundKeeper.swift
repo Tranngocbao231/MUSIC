@@ -1,6 +1,6 @@
 import AVFoundation
 
-/// Giữ app thức khi nhạc tạm dừng lúc app nằm nền.
+/// Giữ app thức khi nhạc hoặc video tạm dừng lúc app nằm nền.
 ///
 /// iOS cho app ngủ ngay khi hết tiếng, nên nút phát ở màn hình khoá và ở widget không còn ai trả lời.
 /// Phát một đoạn im lặng, trộn được với tiếng của app khác, thì iOS vẫn coi như app đang phát.
@@ -29,13 +29,13 @@ final class BackgroundKeeper {
         }
     }
 
-    /// Gọi lại nhiều lần cũng được: chưa phát thì phát. Chỉ tính giờ khi nhạc đang dừng.
-    func hold(isMusicPlaying: Bool) {
+    /// Gọi lại nhiều lần cũng được: chưa phát thì phát. Chỉ tính giờ khi đang tạm dừng.
+    func hold(isPlaying: Bool) {
         isOn = true
         silence.play()
         expiry?.cancel()
         expiry = nil
-        guard !isMusicPlaying else { return }
+        guard !isPlaying else { return }
         expiry = Task { [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(WidgetChannel.longestPause) * 1_000_000_000)
             guard !Task.isCancelled, let self else { return }
@@ -61,59 +61,31 @@ private final class SilentPlayer: @unchecked Sendable {
     private let queue = DispatchQueue(label: "com.duoplay.silence")
     /// Chỉ được đụng tới trên `queue`.
     private var player: AVAudioPlayer?
-    @MainActor private var queuePlayer: AVQueuePlayer?
-    @MainActor private var looper: AVPlayerLooper?
-    private let usesQueuePlayer = CommandLine.arguments.contains("--avplayer")
 
     func play() {
         queue.async { [self] in
             guard player?.isPlaying != true else { return }
-            log("bắt đầu")
             do {
                 let session = AVAudioSession.sharedInstance()
                 try session.setCategory(.playback, mode: .default, options: .mixWithOthers)
-                log("đặt loại xong")
                 try session.setActive(true)
-                log("bật phiên xong")
-                if usesQueuePlayer {
-                    let file = FileManager.default.temporaryDirectory.appending(path: "im-lang.wav")
-                    try Self.silence.write(to: file)
-                    Task { @MainActor [self] in playInQueue(file) }
-                } else {
-                    if player == nil {
-                        player = try AVAudioPlayer(data: Self.silence, fileTypeHint: AVFileType.wav.rawValue)
-                        player?.numberOfLoops = -1
-                    }
-                    log("AVAudioPlayer phát: \(player?.play() == true)")
+                if player == nil {
+                    player = try AVAudioPlayer(data: Self.silence, fileTypeHint: AVFileType.wav.rawValue)
+                    player?.numberOfLoops = -1
                 }
+                log("phát im lặng: \(player?.play() == true)")
             } catch {
                 log("lỗi \(error)")
             }
         }
     }
 
-    @MainActor
-    private func playInQueue(_ file: URL) {
-        if queuePlayer == nil {
-            let new = AVQueuePlayer()
-            looper = AVPlayerLooper(player: new, templateItem: AVPlayerItem(url: file))
-            queuePlayer = new
-        }
-        queuePlayer?.play()
-        log("AVPlayer rate \(queuePlayer?.rate ?? -1)")
-    }
-
-    @MainActor
     func stop() {
         queue.async { [self] in player?.stop() }
-        queuePlayer?.pause()
     }
 
-    @MainActor
     func reset() {
         queue.async { [self] in player = nil }
-        looper = nil
-        queuePlayer = nil
     }
 
     private func log(_ text: String) {

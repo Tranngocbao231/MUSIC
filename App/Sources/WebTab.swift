@@ -31,6 +31,19 @@ struct PageInsets: Equatable {
     }
 }
 
+/// Những mục trong Cài đặt mà script trong trang cần biết.
+struct PageOptions: Equatable {
+    var blockAds: Bool
+    var audioOnly: Bool
+    var dragSeek: Bool
+    var dragLevels: Bool
+    var frost: Double
+
+    var json: String {
+        "{ blockAds: \(blockAds), audioOnly: \(audioOnly), dragSeek: \(dragSeek), dragLevels: \(dragLevels), frost: \(frost) }"
+    }
+}
+
 /// Trang luôn được vẽ tràn viền; chỗ cần chừa do `PageInsets` báo cho script lo.
 private final class EdgeToEdgeWebView: WKWebView {
     override var safeAreaInsets: UIEdgeInsets { .zero }
@@ -64,7 +77,8 @@ final class WebTab: NSObject, ObservableObject {
     }
 
     private var hasLoaded = false
-    private var filters: (blockAds: Bool, audioOnly: Bool, rules: WKContentRuleList?, files: WebFiles)?
+    private var options: PageOptions?
+    private var files: WebFiles?
 
     init(role: WebRole) {
         self.role = role
@@ -74,8 +88,8 @@ final class WebTab: NSObject, ObservableObject {
         configuration.allowsInlineMediaPlayback = true
         configuration.allowsPictureInPictureMediaPlayback = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
-        // Tuỳ chọn ẩn của WebKit: không cho trang Nhạc ngủ khi app nằm nền, để bấm phát là chạy ngay.
-        if role == .music, configuration.responds(to: Selector(("_setAlwaysRunsAtForegroundPriority:"))) {
+        // Tuỳ chọn ẩn của WebKit: không cho trang đang phát ngủ khi app nằm nền, để bấm phát là chạy ngay.
+        if role != .browse, configuration.responds(to: Selector(("_setAlwaysRunsAtForegroundPriority:"))) {
             configuration.setValue(true, forKey: "alwaysRunsAtForegroundPriority")
         }
         // Khai báo giống Safari trên máy để nhận đúng bản web di động đầy đủ.
@@ -115,22 +129,30 @@ final class WebTab: NSObject, ObservableObject {
 
     // MARK: Script
 
-    func installFilters(blockAds: Bool, audioOnly: Bool, rules: WKContentRuleList?, files: WebFiles) {
-        filters = (blockAds, audioOnly, rules, files)
+    func installFilters(_ options: PageOptions, rules: WKContentRuleList?, files: WebFiles) {
+        self.options = options
+        self.files = files
         let controller = webView.configuration.userContentController
         controller.removeAllContentRuleLists()
-        if blockAds, let rules { controller.add(rules) }
+        if options.blockAds, let rules { controller.add(rules) }
         installScripts()
     }
 
+    /// Đổi những mục không cần nạp lại trang.
+    func update(_ options: PageOptions) {
+        guard self.options != nil, options != self.options else { return }
+        self.options = options
+        installScripts()
+        runApp("setOptions(\(options.json))")
+    }
+
     private func installScripts() {
-        guard let filters else { return }
-        let config = "{ blockAds: \(filters.blockAds), audioOnly: \(filters.audioOnly), "
-            + "role: '\(role.rawValue)', insets: \(insets.json) }"
+        guard let options, let files else { return }
+        let config = "{ role: '\(role.rawValue)', insets: \(insets.json), ...\(options.json) }"
         let controller = webView.configuration.userContentController
         controller.removeAllUserScripts()
         controller.addUserScript(WKUserScript(
-            source: "window.__duoplayConfig = \(config);\n\(filters.files.core)\n\(filters.files.app)",
+            source: "window.__duoplayConfig = \(config);\n\(files.core)\n\(files.app)",
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true
         ))

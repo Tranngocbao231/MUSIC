@@ -56,6 +56,13 @@ enum DemoPage {
         });
       }
       video.play();
+
+      // Kéo dọc chỉnh độ sáng, âm lượng: app phải nhận được mà không văng.
+      setTimeout(() => {
+        for (const move of ['brightness,-0.1', 'volume,0.1', 'volume,0.1', 'end']) {
+          webkit.messageHandlers.duoplay.postMessage(`level:${move}`);
+        }
+      }, 1500);
     </script>
     """
 

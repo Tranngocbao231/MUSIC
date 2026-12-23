@@ -72,6 +72,20 @@ final class PlayerModel: ObservableObject {
             OrientationController.shared.followsDevice = followsDevice
         }
     }
+    /// Kéo ngang trên hình để tua.
+    @Published var dragSeek: Bool {
+        didSet {
+            UserDefaults.standard.set(dragSeek, forKey: "dragSeek")
+            updateOptions()
+        }
+    }
+    /// Xem toàn màn hình: kéo dọc ở bên trái chỉnh độ sáng, bên phải chỉnh âm lượng.
+    @Published var dragLevels: Bool {
+        didSet {
+            UserDefaults.standard.set(dragLevels, forKey: "dragLevels")
+            updateOptions()
+        }
+    }
     /// Độ mờ của kính tự dựng: 0 là trong nhất, 1 là mờ nhất.
     @Published var frost: Double {
         didSet { UserDefaults.standard.set(frost, forKey: "frost") }
@@ -83,6 +97,8 @@ final class PlayerModel: ObservableObject {
     let updater = Updater()
     private let widget = WidgetBridge()
     private let keeper = BackgroundKeeper()
+    private let levels = LevelController()
+    private var subscriptions = Set<AnyCancellable>()
     private var isInBackground = false
     /// Đã nghe nhạc từ lúc mở app: chỉ khi đó mới đáng giữ app thức ở nền.
     private var hasPlayedMusic = false
@@ -97,11 +113,13 @@ final class PlayerModel: ObservableObject {
     init() {
         let defaults = UserDefaults.standard
         defaults.register(defaults: ["blockAds": true, "musicAudioOnly": true, "autoPiP": true, "followsDevice": true,
-                                     "frost": 0.35])
+                                     "dragSeek": true, "dragLevels": true, "frost": 0.35])
         blockAds = defaults.bool(forKey: "blockAds")
         musicAudioOnly = defaults.bool(forKey: "musicAudioOnly")
         autoPiP = defaults.bool(forKey: "autoPiP")
         followsDevice = defaults.bool(forKey: "followsDevice")
+        dragSeek = defaults.bool(forKey: "dragSeek")
+        dragLevels = defaults.bool(forKey: "dragLevels")
         frost = defaults.double(forKey: "frost")
         OrientationController.shared.followsDevice = followsDevice
 
@@ -115,6 +133,17 @@ final class PlayerModel: ObservableObject {
 
         MusicRemote.handler = { [weak self] command in await self?.perform(command) }
         keeper.onExpire = { [weak self] in self?.widget.close() }
+        levels.onChange = { [weak self] kind, value in
+            #if DEBUG
+            NSLog("[dp] mức %@ %.2f", kind.rawValue, value)
+            #endif
+            self?.player.runApp("showLevel('\(kind.rawValue)', \(value))")
+        }
+        // Thanh trượt đổi liên tục trong lúc kéo: chờ dừng tay rồi mới báo cho các trang.
+        $frost.dropFirst()
+            .debounce(for: .milliseconds(200), scheduler: DispatchQueue.main)
+            .sink { [weak self] _ in self?.updateOptions() }
+            .store(in: &subscriptions)
 
         let filtersReady = Task {
             rules = await Self.compileRules(files.blocklist)
@@ -149,6 +178,7 @@ final class PlayerModel: ObservableObject {
         case "state":
             isVideoPlaying = value == "playing"
             if isVideoPlaying { loadingVideo = nil }
+            keepAwake()
         case "open":
             if let url = URL(string: value) { openVideo(url) }
         case "browse":
@@ -160,6 +190,7 @@ final class PlayerModel: ObservableObject {
         case "minimize": dock = .mini
         case "rotate": OrientationController.shared.turn(toLandscape: value == "landscape")
         case "scrub": isScrubbing = value == "on"
+        case "level": changeLevel(value, in: tab)
         case "swap": openInOtherService(from: tab)
         case "section": section = value
         case "page":
@@ -173,6 +204,17 @@ final class PlayerModel: ObservableObject {
         case "share":
             if let url = URL(string: value) { shareRequests.send(url) }
         default: break
+        }
+    }
+
+    /// `brightness,0.02`, `volume,-0.02` khi ngón tay đang kéo, `end` khi nhấc lên.
+    private func changeLevel(_ value: String, in tab: WebTab) {
+        let parts = value.split(separator: ",").map(String.init)
+        if parts.count == 2, let kind = LevelController.Kind(rawValue: parts[0]), let delta = Double(parts[1]),
+           delta.isFinite, let window = tab.webView.window {
+            levels.change(kind, by: delta, in: window)
+        } else {
+            levels.end()
         }
     }
 
@@ -309,13 +351,13 @@ final class PlayerModel: ObservableObject {
         }
     }
 
-    /// Bài đang tạm dừng thì app vẫn phải thức để nút phát ở màn hình khoá và widget có tác dụng.
+    /// Bài hát hay video đang tạm dừng thì app vẫn phải thức để nút phát ở màn hình khoá và widget có tác dụng.
     private func keepAwake() {
         #if DEBUG
         if CommandLine.arguments.contains("--khong-giu-app") { return } // kiem-thu.yml dùng để so sánh
         #endif
-        if isInBackground, widget.isReady, hasPlayedMusic {
-            keeper.hold(isMusicPlaying: widget.track?.isPlaying == true)
+        if isInBackground, dock != .hidden || (widget.isReady && hasPlayedMusic) {
+            keeper.hold(isPlaying: isVideoPlaying || widget.track?.isPlaying == true)
         } else {
             keeper.release()
         }
@@ -369,8 +411,17 @@ final class PlayerModel: ObservableObject {
         updater.didApplyFiles()
     }
 
+    private var options: PageOptions {
+        PageOptions(blockAds: blockAds, audioOnly: musicAudioOnly, dragSeek: dragSeek, dragLevels: dragLevels,
+                    frost: frost)
+    }
+
     private func installFilters() {
-        for tab in tabs { tab.installFilters(blockAds: blockAds, audioOnly: musicAudioOnly, rules: rules, files: files) }
+        for tab in tabs { tab.installFilters(options, rules: rules, files: files) }
+    }
+
+    private func updateOptions() {
+        for tab in tabs { tab.update(options) }
     }
 
     private func reloadPages() {

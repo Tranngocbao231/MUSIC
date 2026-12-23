@@ -236,6 +236,15 @@ private struct SettingsView: View {
                 }
                 .listRowBackground(rowColor)
                 Section {
+                    Toggle("Kéo ngang để tua", isOn: $model.dragSeek)
+                    Toggle("Kéo dọc chỉnh độ sáng, âm lượng", isOn: $model.dragLevels)
+                } header: {
+                    Text("Cử chỉ khi xem video")
+                } footer: {
+                    Text("Kéo dọc dùng khi xem toàn màn hình: nửa trái là độ sáng, nửa phải là âm lượng, ở giữa kéo lên để mở hàng video khác. Tắt đi thì trở về như cũ.")
+                }
+                .listRowBackground(rowColor)
+                Section {
                     Toggle("Tab Nhạc chỉ phát tiếng", isOn: $model.musicAudioOnly)
                 } footer: {
                     Text("Không tải hình của video ca nhạc, chỉ hiện ảnh bìa đứng yên, đỡ tốn 5G. Đổi mục này sẽ tải lại trang Nhạc.")
