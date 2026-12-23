@@ -51,7 +51,7 @@ struct MusicProvider: TimelineProvider {
     }
 
     private func entries() async -> [MusicEntry] {
-        let live = await AppRequest.send()
+        let live = await AppRequest.now()
         if let live { Self.lastSeen = live }
         guard let now = live ?? Self.lastSeen else { return [MusicEntry(date: .now)] }
 
