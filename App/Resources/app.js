@@ -405,9 +405,10 @@
     .cards img { display: block; width: 176px; height: 99px; object-fit: cover; border-radius: 10px; margin-bottom: 6px; background: #333; }
     .cards span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
     .preview { position: absolute; bottom: 52px; transform: translateX(-50%); text-align: center; pointer-events: none;
-      font-weight: 600; text-shadow: 0 0 4px #000; }
+      font-weight: 600; font-variant-numeric: tabular-nums; }
+    .preview .glass { display: inline-block; padding: 5px 12px; white-space: nowrap; }
     .full .preview { bottom: 100px; }
-    .frame { overflow: hidden; border-radius: 8px; margin: 0 auto 4px; border: 1.5px solid #fff; background-repeat: no-repeat; }
+    .frame { overflow: hidden; border-radius: 8px; margin: 0 auto 6px; border: 1.5px solid #fff; background-repeat: no-repeat; }
 
     .ripple { position: absolute; top: 0; bottom: 0; width: 38%; display: grid; place-content: center; justify-items: center;
       gap: 4px; background: rgba(255,255,255,.16); pointer-events: none; opacity: 0; transition: opacity .25s; font-weight: 600; }
@@ -516,7 +517,7 @@
     const bar = el('div', { class: 'bar', role: 'slider', tabIndex: 0, 'aria-label': 'Vị trí phát' },
       el('div', { class: 'track' }, loaded, played), knob);
     const frame = el('div', { class: 'frame' });
-    const previewTime = el('div');
+    const previewTime = el('div', { class: 'glass' });
     const preview = el('div', { class: 'preview', hidden: true }, frame, previewTime);
     const ripples = {
       [-1]: el('div', { class: 'ripple left' }, icon('replay'), el('span')),
@@ -902,22 +903,23 @@
       const level = 1;
       const index = call('getStoryboardFrameIndex', seconds, level);
       const image = index >= 0 ? call('getStoryboardFrame', index, level) : null;
-      const width = image?.url ? image.width : 0;
-      frame.hidden = !width;
-      if (width) {
-        const scale = (full ? 180 : 130) / image.width;
+      frame.hidden = !image?.url;
+      if (image?.url) {
+        // `width`, `height` là cỡ cả tấm ghép nhiều hình; `column`, `row` là ô cần lấy.
+        const width = full ? 180 : 130;
+        const height = width * (image.height / image.rows) / (image.width / image.columns);
         Object.assign(frame.style, {
-          width: `${image.width * scale}px`, height: `${image.height * scale}px`,
+          width: `${width}px`, height: `${height}px`,
           backgroundImage: `url("${image.url}")`,
-          backgroundPosition: `${-image.left * scale}px ${-image.top * scale}px`,
-          backgroundSize: `${image.columns * image.width * scale}px ${image.rows * image.height * scale}px`,
+          backgroundPosition: `${-image.column * width}px ${-image.row * height}px`,
+          backgroundSize: `${image.columns * width}px ${image.rows * height}px`,
         });
       }
       const moved = Math.round(seconds - scrubFrom);
       previewTime.textContent = `${formatTime(seconds)}  (${moved < 0 ? '−' : '+'}${formatTime(Math.abs(moved))})`;
       const box = ui.getBoundingClientRect();
       const track = bar.getBoundingClientRect();
-      const half = width ? (full ? 92 : 67) : 30;
+      const half = full ? 92 : 80;
       const x = track.left - box.left + ratio * track.width;
       preview.style.left = `${Math.min(Math.max(x, half + 8), box.width - half - 8)}px`;
       preview.hidden = false;
