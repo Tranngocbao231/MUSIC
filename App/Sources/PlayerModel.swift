@@ -215,10 +215,12 @@ final class PlayerModel: ObservableObject {
 
     // MARK: Widget
 
+    var widgetStatus: String { widget.status }
+
     /// Nút trên widget. Kết thúc sau khi trang đã đổi trạng thái, vì ngay sau đó iOS vẽ lại widget.
     private func perform(_ command: MusicCommand) async {
-        guard let now = widget.now, now.isReady else { widget.close(); return }
-        let wasPlaying = now.track.isPlaying
+        guard widget.isReady, let track = widget.track else { widget.close(); return }
+        let wasPlaying = track.isPlaying
         let revision = widget.revision
         switch command {
         case .toggle: music.runApp(wasPlaying ? "pause()" : "play()")
@@ -230,7 +232,7 @@ final class PlayerModel: ObservableObject {
         }
         // iOS không cho phát khi app nằm nền quá lâu: đổi nút trên widget thành mở app.
         if command == .toggle, !wasPlaying, widget.revision == revision { widget.close() }
-        await widget.finishSaving()
+        await widget.finishUpdating()
     }
 
     /// Chạm vào widget: mở tab Nhạc, và phát tiếp nếu bấm nút phát.
@@ -241,13 +243,23 @@ final class PlayerModel: ObservableObject {
             await filtersReady?.value
             showsSettings = false
             if wantsPlay {
-                if widget.now?.isReady == true { music.runApp("play()") }
-                else if let page = widget.now?.track.page { music.load(page) }
+                if widget.isReady { music.runApp("play()") }
+                else if let page = widget.track?.page { music.load(page) }
             }
             if dock == .expanded { dock = .mini }
             selected = .music
         }
     }
+
+    #if DEBUG
+    func openDemo() {
+        Task {
+            await filtersReady?.value
+            music.loadDemo()
+            selected = .music
+        }
+    }
+    #endif
 
     /// App sắp bị đóng: báo cho widget biết bấm phát là phải mở lại app.
     func willTerminate() {

@@ -246,13 +246,13 @@ private struct SettingsView: View {
                 }
                 .listRowBackground(rowColor)
                 Section {
-                    LabeledContent("Widget nghe nhạc", value: WidgetBridge.status)
+                    LabeledContent("Widget nghe nhạc", value: model.widgetStatus)
                 } footer: {
                     Text("Giữ ngón tay ở màn hình chính, bấm Sửa > Thêm tiện ích rồi tìm DuoPlay. Nếu ghi \"Bị bỏ khi cài\", hãy cài lại và chọn Keep App Extensions.")
                 }
                 .listRowBackground(rowColor)
                 Section {
-                    LabeledContent("Chữ ký hết hạn", value: signatureExpiry)
+                    LabeledContent("Chữ ký hết hạn", value: Self.signatureExpiry)
                 } footer: {
                     Text("Làm mới hoặc cài đè trước ngày này. Cài đè không làm mất đăng nhập.")
                 }
@@ -305,7 +305,17 @@ private struct SettingsView: View {
 
     private var rowColor: Color { Color.white.opacity(0.1) }
 
-    private var signatureExpiry: String {
-        SigningProfile.current?.expiry?.formatted(date: .abbreviated, time: .shortened) ?? "Không rõ"
-    }
+    /// Đọc ngày hết hạn trong hồ sơ ký mà công cụ cài đặt nhúng vào app.
+    private static let signatureExpiry: String = {
+        guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+              let data = try? Data(contentsOf: url),
+              let start = data.range(of: Data("<?xml".utf8)),
+              let end = data.range(of: Data("</plist>".utf8)),
+              start.lowerBound < end.upperBound,
+              let plist = try? PropertyListSerialization.propertyList(
+                  from: data.subdata(in: start.lowerBound..<end.upperBound), format: nil) as? [String: Any],
+              let expiry = plist["ExpirationDate"] as? Date
+        else { return "Không rõ" }
+        return expiry.formatted(date: .abbreviated, time: .shortened)
+    }()
 }

@@ -74,7 +74,14 @@ final class Updater: ObservableObject {
     @Published private(set) var needsSideStore = false
     @Published private(set) var webVersion = WebFiles.current().info.version
 
-    let appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+    /// GitHub ghi số phiên bản vào file riêng khi build. Không đọc ở Info.plist vì SideStore bản mới,
+    /// khi cập nhật app, chép lại Info.plist của lần cài trước.
+    let appVersion: String = {
+        let file = Bundle.main.url(forResource: "app-version", withExtension: "txt")
+        let text = file.flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+        return text?.trimmingCharacters(in: .whitespacesAndNewlines)
+            ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+    }()
     var usesDownloadedFiles: Bool { webVersion > WebFiles.bundled.info.version }
 
     /// Trả về true nếu vừa tải được giao diện mới.

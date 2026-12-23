@@ -155,6 +155,13 @@ final class WebTab: NSObject, ObservableObject {
         webView.load(URLRequest(url: url))
     }
 
+    #if DEBUG
+    func loadDemo() {
+        hasLoaded = true
+        webView.loadHTMLString(DemoPage.html, baseURL: role.homeURL)
+    }
+    #endif
+
     /// Chuyển trang ngay trong trang đang chạy cho nhanh; nếu không được thì mới nạp lại từ đầu.
     func open(_ url: URL) {
         guard hasLoaded, errorMessage == nil,

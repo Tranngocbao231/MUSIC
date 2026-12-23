@@ -2,14 +2,19 @@ import CoreImage
 import UIKit
 import WidgetKit
 
-/// Ghi bài đang phát ra vùng nhớ chung để widget vẽ.
+/// Báo cho widget bài đang phát.
 @MainActor
 final class WidgetBridge {
-    private(set) var now = SharedStore.load()
+    /// Bài gần nhất, kể cả của lần mở app trước.
+    private(set) var track: Track?
+    /// Trang Nhạc đang mở sẵn bài đó, bấm là phát được ngay.
+    private(set) var isReady = false
     /// Tăng mỗi khi bài hoặc trạng thái phát thay đổi.
     private(set) var revision = 0
 
-    private var pendingSave: Task<Void, Never>?
+    private let server = WidgetServer()
+    private var isServerBroken = false
+    private var pendingUpdate: Task<Void, Never>?
     private var artwork: (address: String, task: Task<Artwork?, Never>)?
 
     private struct Artwork {
@@ -17,52 +22,71 @@ final class WidgetBridge {
         let backdrop: Data
     }
 
-    /// Dòng "Widget" trong Cài đặt.
-    static var status: String {
-        let plugins = Bundle.main.builtInPlugInsURL
-        let isInstalled = plugins.map { FileManager.default.fileExists(atPath: $0.appending(path: "DuoPlayWidget.appex").path) }
-        if isInstalled != true { return "Bị bỏ khi cài" }
-        return SharedStore.directory == nil ? "Không nối được" : "Sẵn sàng"
-    }
-
     init() {
+        track = UserDefaults.standard.data(forKey: Self.trackKey)
+            .flatMap { try? JSONDecoder().decode(Track.self, from: $0) }
         close() // app vừa mở: chưa có trang nào sẵn sàng phát
+    }
+    private static let trackKey = "lastTrack"
+
+    /// Dòng "Widget nghe nhạc" trong Cài đặt.
+    var status: String {
+        let isInstalled = Bundle.main.builtInPlugInsURL.map {
+            FileManager.default.fileExists(atPath: $0.appending(path: "DuoPlayWidget.appex").path)
+        }
+        if isInstalled != true { return "Bị bỏ khi cài" }
+        if isServerBroken { return "Không nối được" }
+        guard let lastFetch = server.lastFetch else { return "Chưa nhận bài nào" }
+        return "Nhận bài lúc \(lastFetch.formatted(date: .omitted, time: .shortened))"
     }
 
     /// Tin `track:` từ trang YouTube Music.
     func receive(_ json: String) {
         guard json != "null" else { close(); return }
-        guard let track = try? JSONDecoder().decode(Track.self, from: Data(json.utf8)) else { return }
-        if track.id != now?.track.id || track.isPlaying != now?.track.isPlaying { revision += 1 }
-        now = NowPlaying(track: track, updatedAt: .now, isReady: true)
+        guard let new = try? JSONDecoder().decode(Track.self, from: Data(json.utf8)) else { return }
+        if new.id != track?.id || new.isPlaying != track?.isPlaying || !isReady { revision += 1 }
+        track = new
+        isReady = true
+        UserDefaults.standard.set(try? JSONEncoder().encode(new), forKey: Self.trackKey)
+        stayAwake()
 
-        // Lúc đổi bài trang báo nhiều lần liền nhau: gom lại, và chờ có ảnh bìa rồi mới vẽ.
-        pendingSave?.cancel()
-        pendingSave = Task {
+        // Lúc đổi bài trang báo nhiều lần liền nhau: gom lại, và chờ có ảnh bìa rồi mới báo.
+        let updatedAt = Date.now
+        pendingUpdate?.cancel()
+        pendingUpdate = Task {
             try? await Task.sleep(nanoseconds: 250_000_000)
             guard !Task.isCancelled else { return }
-            let art = await loadArtwork(track.image)
-            guard !Task.isCancelled, let now else { return }
-            SharedStore.save(cover: art?.cover, backdrop: art?.backdrop)
-            SharedStore.save(now)
-            WidgetCenter.shared.reloadTimelines(ofKind: SharedStore.widgetKind)
+            let art = await loadArtwork(new.image)
+            let now = NowPlaying(track: new, updatedAt: updatedAt, cover: art?.cover, backdrop: art?.backdrop)
+            guard !Task.isCancelled, let payload = try? JSONEncoder().encode(now) else { return }
+            let isOpen = await server.publish(payload)
+            guard !Task.isCancelled else { return }
+            isServerBroken = !isOpen
+            WidgetCenter.shared.reloadTimelines(ofKind: WidgetChannel.widgetKind)
         }
     }
 
-    /// Trang Nhạc không còn sẵn sàng. Vẫn giữ tên bài để lần sau mở lại đúng bài đó.
+    /// Trang Nhạc không còn sẵn sàng. Widget không nối được nữa nên nút phát của nó đổi thành mở app.
     func close() {
-        pendingSave?.cancel()
-        guard var now else { return }
-        now.isReady = false
-        now.track.isPlaying = false
-        self.now = now
-        SharedStore.save(now)
-        WidgetCenter.shared.reloadTimelines(ofKind: SharedStore.widgetKind)
+        pendingUpdate?.cancel()
+        isReady = false
+        track?.isPlaying = false
+        server.stop()
+        WidgetCenter.shared.reloadTimelines(ofKind: WidgetChannel.widgetKind)
     }
 
-    /// Chờ ghi xong thay đổi gần nhất.
-    func finishSaving() async {
-        await pendingSave?.value
+    /// Chờ báo xong thay đổi gần nhất.
+    func finishUpdating() async {
+        await pendingUpdate?.value
+    }
+
+    /// Nhạc vừa dừng ở chế độ nền là iOS cho app ngủ, có khi trước lúc widget kịp tới lấy.
+    private func stayAwake() {
+        let id = UIApplication.shared.beginBackgroundTask()
+        Task {
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            UIApplication.shared.endBackgroundTask(id)
+        }
     }
 
     // MARK: Ảnh bìa
