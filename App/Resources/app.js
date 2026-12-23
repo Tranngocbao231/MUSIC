@@ -9,7 +9,11 @@
   if (!core || window.__duoplayApp || window.top !== window) return;
 
   // `dragLevels` chỉ có khi bản app cài trên máy biết chỉnh độ sáng và âm lượng.
-  const config = Object.assign({ role: 'browse', dragSeek: true, dragLevels: false, frost: 0.35 }, window.__duoplayConfig);
+  const config = Object.assign({
+    role: 'browse', dragSeek: true, dragLevels: false, frost: 0.35,
+    // Trang chủ không hiện video đăng từ ngần này năm trở lên, hoặc có những chữ này trong tiêu đề.
+    hiddenYears: 8, hiddenWords: ['chủ tịch', 'siêu nhân'],
+  }, window.__duoplayConfig);
   const root = document.documentElement;
   const send = (message) => window.webkit?.messageHandlers?.duoplay?.postMessage(message);
   const onReady = (fn) => (document.body ? fn() : document.addEventListener('DOMContentLoaded', fn, { once: true }));
@@ -93,7 +97,8 @@
     browse: `
       ytm-pivot-bar-renderer { display: none !important; }
       ytm-app { padding-bottom: calc(var(--dp-bottom) + 12px) !important; }
-      yt-reel-player-overlay-view-model { transform: translateY(calc(-1 * var(--dp-bottom))); }`,
+      yt-reel-player-overlay-view-model { transform: translateY(calc(-1 * var(--dp-bottom))); }
+      [dp-unwanted] { display: none !important; }`,
 
     player: `
       html, body { background: #0f0f0f !important; }
@@ -224,11 +229,64 @@
     you: { path: '/feed/library', tab: 'pivot-you' },
   };
 
+  // Trang chủ tự phát thử (tắt tiếng) video ở đầu màn hình rồi báo về là đã xem. Video không ai bấm vào vì thế
+  // lọt vào lịch sử và kéo đề xuất lệch đi. Chặn những báo cáo đó; Shorts và video đã bật tiếng vẫn được tính.
+  function ignorePreviews() {
+    const previews = new Set(); // mã lượt phát, vì `ptracking` không nói đó là phát thử
+    const isPreview = (address) => {
+      const kind = /\/(ptracking|api\/stats\/(?:playback|delayplay|watchtime|atr))\?/.exec(address)?.[1];
+      if (!kind) return false;
+      const query = new URL(address, location.href).searchParams;
+      if (kind === 'ptracking') return previews.has(query.get('cpn'));
+      if (query.get('el') === 'shortspage' || !/^1(,1)*$/.test(query.get('muted'))) return false;
+      previews.add(query.get('cpn'));
+      return true;
+    };
+    window.fetch = new Proxy(window.fetch, {
+      apply: (fn, self, args) => (isPreview(String(args[0]?.url || args[0]))
+        ? Promise.resolve(new Response(null, { status: 204 })) : Reflect.apply(fn, self, args)),
+    });
+    navigator.sendBeacon = new Proxy(navigator.sendBeacon, {
+      apply: (fn, self, args) => isPreview(String(args[0])) || Reflect.apply(fn, self, args),
+    });
+    XMLHttpRequest.prototype.open = new Proxy(XMLHttpRequest.prototype.open, {
+      apply: (fn, self, [method, address, ...rest]) =>
+        Reflect.apply(fn, self, [method, isPreview(String(address)) ? 'data:,' : address, ...rest]),
+    });
+  }
+
+  // Bỏ khỏi trang chủ những video người dùng không muốn thấy. Tìm kiếm, kênh, lịch sử và các mục lọc khác
+  // trên trang chủ (ví dụ "Đã xem") vẫn hiện đủ.
+  function hideUnwanted() {
+    const plain = (text) => text.normalize('NFC').toLowerCase();
+    const words = config.hiddenWords.map(plain);
+    const isUnwanted = (card) => {
+      const title = plain(card.querySelector('h3')?.textContent || '');
+      return words.some((word) => title.includes(word))
+        || [...card.querySelectorAll('.ytContentMetadataViewModelMetadataText')].some((node) =>
+          Number(/(\d+) (?:năm trước|years? ago)$/.exec(plain(node.textContent).trim())?.[1]) >= config.hiddenYears);
+    };
+    const update = () => {
+      const chip = document.querySelector('ytm-chip-cloud-chip-renderer[aria-selected=true]');
+      const isHome = location.pathname === '/' && (!chip || chip.matches('.all-chip-renderer'));
+      for (const card of document.querySelectorAll('ytm-rich-item-renderer, ytm-shorts-lockup-view-model')) {
+        card.toggleAttribute('dp-unwanted', isHome && isUnwanted(card));
+      }
+    };
+    let timer = 0;
+    new MutationObserver(() => { timer ||= setTimeout(() => { timer = 0; update(); }, 100); })
+      .observe(document, { subtree: true, childList: true, characterData: true, attributeFilter: ['aria-selected'] });
+  }
+
   function setUpBrowse() {
+    ignorePreviews();
+    hideUnwanted();
     window.addEventListener('click', (e) => {
       const link = clickedLink(e);
       const video = link && watchURL(link.href);
-      if (video) takeOver(e, `open:${video}`);
+      if (!video) return;
+      document.querySelector('ytm-video-preview video')?.pause(); // đừng phát thử tiếp phía sau trình phát
+      takeOver(e, `open:${video}`);
     }, true);
 
     const sectionOf = (path) => (path === '/' ? 'home' : path.startsWith('/shorts') ? 'shorts'
@@ -249,7 +307,9 @@
 
     api.goTo = (section) => {
       if (sectionOf(location.pathname) === section) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        // Đang ở đầu trang mà bấm lại thì lấy đề xuất mới, giống app YouTube.
+        if (window.scrollY < 10 && section !== 'shorts') location.reload();
+        else window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
       // Ưu tiên bấm hộ nút của trang: mở Shorts bằng đường dẫn thì trang không tải video.

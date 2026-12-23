@@ -23,7 +23,8 @@
   const stats = { prunedFields: 0, skippedAds: 0 };
 
   function currentVideo() {
-    const videos = [...document.querySelectorAll('video, audio')];
+    const videos = [...document.querySelectorAll('video, audio')]
+      .filter((v) => !v.closest('ytm-video-preview')); // trang chủ tự phát thử, không phải video đang xem
     return videos.find((v) => !v.paused) || videos.find((v) => v.currentSrc) || null;
   }
 
