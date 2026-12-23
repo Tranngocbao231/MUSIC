@@ -40,7 +40,7 @@ final class WidgetTests: XCTestCase {
         // App bị tắt đột ngột: bấm nút thì widget phải đổi thành "mở app".
         app.terminate()
         home.buttons["Dừng"].firstMatch.tap()
-        let isGone = home.buttons["Dừng"].firstMatch.waitForNonExistence(withTimeout: 30)
+        let isGone = home.buttons["Dừng"].firstMatch.waitForNonExistence(timeout: 30)
         shoot("5-app-da-tat")
         XCTAssert(isGone, "Widget không biết app đã tắt")
     }
