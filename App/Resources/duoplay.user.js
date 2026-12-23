@@ -135,10 +135,11 @@
   }
 
   const RESUME_WINDOW = 4000;
+  const RETURN_WINDOW = 1500;
   const pausedByPage = new WeakSet();
   let systemPause = { video: null, at: 0 };
   let resumeTarget = null;
-  let hiddenAt = 0;
+  let resumeUntil = 0;
 
   HTMLMediaElement.prototype.pause = new Proxy(HTMLMediaElement.prototype.pause, {
     apply(fn, self, args) {
@@ -147,20 +148,29 @@
     },
   });
 
-  // iOS dừng video đúng lúc app vào nền. Chỉ phát lại trong vài giây đầu,
-  // để nút dừng trên màn hình khoá vẫn có tác dụng sau đó.
+  // iOS dừng video đúng lúc app vào nền, và có khi cả lúc quay lại. Chỉ phát lại trong
+  // vài giây đầu, để nút dừng trên màn hình khoá vẫn có tác dụng sau đó.
   function keepPlaying() {
     const video = resumeTarget;
     if (!video || !video.paused || video.ended || pausedByPage.has(video)) return;
-    if (Date.now() - hiddenAt < RESUME_WINDOW) video.play().catch(() => {});
+    if (Date.now() < resumeUntil) video.play().catch(() => {});
+  }
+
+  function resumeIfStopped(video, duration) {
+    resumeTarget = video;
+    resumeUntil = Date.now() + duration;
   }
 
   function onHidden() {
-    hiddenAt = Date.now();
     const video = currentVideo();
-    const justStopped = video && systemPause.video === video && hiddenAt - systemPause.at < 1500;
-    resumeTarget = video && (!video.paused || justStopped) ? video : null;
+    const justStopped = video && systemPause.video === video && Date.now() - systemPause.at < 1500;
+    resumeIfStopped(video && (!video.paused || justStopped) ? video : null, RESUME_WINDOW);
     keepPlaying();
+  }
+
+  function onVisible() {
+    const video = currentVideo();
+    resumeIfStopped(video && !video.paused ? video : null, RETURN_WINDOW);
   }
 
   for (const type of ['visibilitychange', 'webkitvisibilitychange']) {
@@ -168,7 +178,7 @@
       e.stopImmediatePropagation();
       if (type !== 'visibilitychange') return;
       if (isReallyHidden()) onHidden();
-      else resumeTarget = null;
+      else onVisible();
     }, true);
   }
 
@@ -176,7 +186,9 @@
   document.addEventListener('pause', (e) => {
     if (pausedByPage.has(e.target)) return;
     systemPause = { video: e.target, at: Date.now() };
-    if (isReallyHidden()) setTimeout(keepPlaying, 50);
+    // Phát lại ngay: khi trang bị ẩn, trình duyệt dồn mọi hẹn giờ về nhịp 1 giây nên chờ là nghe khựng.
+    keepPlaying();
+    setTimeout(keepPlaying, 50);
   }, true);
 
   // Không cho hiện hộp thoại "Bạn vẫn đang xem chứ?" khi nghe lâu.
@@ -210,13 +222,17 @@
   function autoPiP() {
     const video = currentVideo();
     if (!video || video.paused || video.muted || video.webkitPresentationMode !== 'inline') return false;
+    if (!video.videoWidth) return false; // bài chỉ có tiếng: không có gì để đưa vào cửa sổ
     autoEntered = enterPiP();
     return autoEntered;
   }
 
   function leaveAutoPiP() {
     const video = currentVideo();
-    if (autoEntered && video?.webkitPresentationMode === PIP) video.webkitSetPresentationMode('inline');
+    if (autoEntered && video?.webkitPresentationMode === PIP) {
+      if (!video.paused) resumeIfStopped(video, RETURN_WINDOW);
+      video.webkitSetPresentationMode('inline');
+    }
     autoEntered = false;
   }
 

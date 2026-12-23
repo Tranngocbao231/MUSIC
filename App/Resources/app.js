@@ -142,6 +142,9 @@
         top: calc(-1 * var(--dp-top)); height: 100vh;
       }
 
+      /* Đang vuốt xuống: cho thấy danh sách phía sau, bình thường trang ẩn nó đi. */
+      ytmusic-app-layout.dp-dragging > #content { visibility: visible !important; }
+
       /* Khi mở danh sách "Tiếp theo", trang tự tính chỗ đặt ảnh bìa nhỏ mà không biết tới tai thỏ. */
       ytmusic-player-page[player-page-ui-state=TABS_VIEW] ytmusic-player#player { translate: 0 calc(var(--dp-top) - 6px); }
       body:has(ytmusic-player-page[player-page-ui-state=TABS_VIEW]) > #dp-music-tools { display: none; }
@@ -996,6 +999,142 @@
         subtree: true, attributes: true, attributeFilter: ['player-page-open'],
       });
     });
+    setUpSwipeDown(tools);
+    setUpTrackReports();
+  }
+
+  // Bấm hộ một nút. Sau mỗi lần chạm, YouTube Music bỏ qua các cú bấm trong 2,5 giây (chống bấm nhầm),
+  // trừ khi cú bấm tự nhận là không đến từ màn hình cảm ứng.
+  function press(node) {
+    if (!node) return;
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, view: window });
+    Object.defineProperty(click, 'sourceCapabilities', { value: { firesTouchEvents: false } });
+    node.dispatchEvent(click);
+  }
+
+  // Vuốt xuống ở trang bài đang phát để thu nhỏ. Trang web chỉ có nút mũi tên, nên cho trang
+  // đi theo ngón tay rồi bấm hộ nút đó.
+  function setUpSwipeDown(tools) {
+    const NOT_HERE = '#side-panel, .progress-bar-container, tp-yt-paper-slider, .ytp-progress-bar-container, ytmusic-menu-popup-renderer';
+    const page = () => document.querySelector('ytmusic-app-layout > ytmusic-player-page');
+    const isOpen = () => {
+      const node = page();
+      return !!node?.hasAttribute('player-page-open') && node.getAttribute('player-page-ui-state') !== 'TABS_VIEW';
+    };
+    let drag = null;
+
+    function place(y, transition = 'none') {
+      page().parentElement.classList.add('dp-dragging');
+      for (const node of [page(), tools]) {
+        node?.style.setProperty('transition', transition, 'important');
+        node?.style.setProperty('transform', `translateY(${y}px)`, 'important');
+      }
+    }
+    function release() {
+      page()?.parentElement.classList.remove('dp-dragging');
+      for (const node of [page(), tools]) {
+        node?.style.removeProperty('transition');
+        node?.style.removeProperty('transform');
+      }
+    }
+
+    async function minimize() {
+      const node = page();
+      place(innerHeight, 'transform .24s cubic-bezier(.3, 0, .6, 1)');
+      // Bấm nút sau khi trang đã bắt đầu trượt: việc nặng của trang web không làm khựng chuyển động nữa.
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      press(node.querySelector('#collapse-button button'));
+      // Trang có hoạt cảnh thu nhỏ riêng, chờ nó xong rồi mới trả trang về chỗ cũ.
+      const start = performance.now();
+      const isDone = () => performance.now() - start > 260 && node.style.visibility === 'hidden';
+      while (performance.now() - start < 1500 && !isDone()) await new Promise((done) => setTimeout(done, 30));
+      if (!drag) release();
+    }
+
+    window.addEventListener('touchstart', (e) => {
+      const inPage = e.composedPath().includes(page());
+      const blocked = e.composedPath().some((node) => node.matches?.(NOT_HERE));
+      const [touch] = e.touches;
+      drag = e.touches.length === 1 && inPage && !blocked && isOpen()
+        ? { x: touch.clientX, y: touch.clientY, moved: 0, speed: 0, lastY: touch.clientY, lastTime: e.timeStamp }
+        : null;
+    }, { capture: true, passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (!drag) return;
+      const [touch] = e.touches;
+      const dx = touch.clientX - drag.x, dy = touch.clientY - drag.y;
+      if (!drag.moved && (dy < -6 || (Math.abs(dx) > 8 && Math.abs(dx) > dy))) { drag = null; return; }
+      if (dy <= 0 && !drag.moved) return;
+      e.preventDefault(); // giữ cử chỉ này cho mình, không để iOS cuộn hoặc "kéo để tải lại"
+      if (dy < 8 && !drag.moved) return;
+      drag.moved = Math.max(dy - 8, 1);
+      const elapsed = e.timeStamp - drag.lastTime;
+      if (elapsed > 0) drag.speed = (touch.clientY - drag.lastY) / elapsed;
+      drag.lastY = touch.clientY;
+      drag.lastTime = e.timeStamp;
+      place(drag.moved);
+    }, { capture: true, passive: false });
+
+    const end = (e) => {
+      if (!drag?.moved) { drag = null; return; }
+      e.preventDefault(); // không tính là một lần chạm vào nút bên dưới
+      const { moved } = drag;
+      const speed = e.timeStamp - drag.lastTime > 80 ? 0 : drag.speed; // ngón tay đã dừng trước khi nhấc
+      drag = null;
+      if (e.type === 'touchend' && (speed > 0.5 || (moved > innerHeight * 0.22 && speed > -0.2))) {
+        minimize();
+      } else {
+        place(0, 'transform .22s ease-out');
+        setTimeout(() => { if (!drag) release(); }, 240);
+      }
+    };
+    for (const type of ['touchend', 'touchcancel']) {
+      window.addEventListener(type, end, { capture: true, passive: false });
+    }
+  }
+
+  // Tên bài, ảnh bìa và trạng thái phát, để widget ngoài màn hình chính hiện lại.
+  function setUpTrackReports() {
+    const player = () => document.querySelector('#movie_player');
+    const pressBar = (name) => press(document.querySelector(`ytmusic-player-bar .${name}-button button`));
+    let reported = '';
+    let list = '';
+
+    function report(always) {
+      const node = player();
+      const video = node?.querySelector('video');
+      const data = node?.getVideoData?.();
+      if (!video || !data?.video_id || !data.title || node.matches('.ad-showing, .ad-interrupting')) return;
+      const url = new URL(location.href);
+      if (url.pathname === '/watch') list = url.searchParams.get('list') || '';
+      const images = node.getPlayerResponse?.()?.videoDetails?.thumbnail?.thumbnails || [];
+      const track = {
+        id: data.video_id,
+        list,
+        title: data.title,
+        artist: (data.author || '').replace(/ - (Topic|Chủ đề)$/, ''),
+        image: images[images.length - 1]?.url || '',
+        isPlaying: !video.paused && !video.ended,
+      };
+      const key = JSON.stringify(track);
+      if (key === reported && !always) return;
+      reported = key;
+      const seconds = (value) => (Number.isFinite(value) ? Math.round(value) : 0);
+      send(`track:${JSON.stringify({ ...track, position: seconds(video.currentTime), duration: seconds(video.duration) })}`);
+    }
+
+    send('track:null'); // trang vừa nạp lại: chưa có bài nào sẵn sàng phát
+    for (const type of ['playing', 'pause', 'ended', 'seeked', 'durationchange']) {
+      document.addEventListener(type, (e) => {
+        if (e.target instanceof HTMLVideoElement) report(type === 'seeked' || type === 'durationchange');
+      }, true);
+    }
+
+    api.play = () => player()?.playVideo?.();
+    api.pause = () => player()?.pauseVideo?.();
+    api.next = () => pressBar('next');
+    api.previous = () => pressBar('previous');
   }
 
   ({ browse: setUpBrowse, player: setUpPlayer, music: setUpMusic })[config.role]();
