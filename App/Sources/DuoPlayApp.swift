@@ -18,7 +18,8 @@ struct DuoPlayApp: App {
                 .preferredColorScheme(.dark)
                 #if DEBUG
                 .task {
-                    if CommandLine.arguments.contains("--demo") { model.openDemo() }
+                    if CommandLine.arguments.contains("--demo") { model.openDemo(DemoPage.html) }
+                    if CommandLine.arguments.contains("--demo-mms") { model.openDemo(DemoPage.audioStreamTest) }
                 }
                 #endif
         }

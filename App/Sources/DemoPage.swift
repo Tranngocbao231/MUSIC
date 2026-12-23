@@ -6,7 +6,7 @@ enum DemoPage {
     <meta charset="utf-8"><meta name="viewport" content="width=device-width">
     <body style="background:#222; color:#fff; font:20px -apple-system; padding:80px 20px">
     <h1>Trang thử</h1>
-    <div id="movie_player"><video playsinline loop></video></div>
+    <div id="movie_player"><audio loop></audio></div>
     <ytmusic-player-bar>
       <div class="previous-button"><button>Trước</button></div>
       <div class="next-button"><button>Sau</button></div>
@@ -18,7 +18,7 @@ enum DemoPage {
       ];
       let index = 0;
       const player = document.querySelector('#movie_player');
-      const video = player.querySelector('video');
+      const video = player.querySelector('audio'); // tab Nhạc chỉ phát tiếng nên trang thật cũng dùng thẻ này
 
       // File WAV 200 giây: 8000 mẫu mỗi giây, 1 kênh, 8 bit, tiếng rất nhỏ.
       const rate = 8000, length = rate * 200;
@@ -56,6 +56,52 @@ enum DemoPage {
         });
       }
       video.play();
+    </script>
+    """
+
+    /// Thử đúng cách YouTube phát tiếng trên iPhone: thẻ <audio> nhận dữ liệu MP4 qua ManagedMediaSource.
+    /// Dữ liệu tự thu lấy, kết quả nằm ở dòng `demo mms` của nhat-ky.txt.
+    static let audioStreamTest = """
+    <!doctype html>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width">
+    <body style="background:#222">
+    <script>
+      const say = (text) => webkit.messageHandlers.duoplay.postMessage(`demo:mms ${text}`);
+      const next = (target, type) => new Promise((done) => target.addEventListener(type, done, { once: true }));
+      (async () => {
+        const type = 'audio/mp4; codecs="mp4a.40.2"';
+        say(`có ManagedMediaSource: ${!!window.ManagedMediaSource}, MediaSource: ${!!window.MediaSource}, `
+          + `nhận AAC: ${window.ManagedMediaSource?.isTypeSupported(type)}, `
+          + `nhận Opus: ${window.ManagedMediaSource?.isTypeSupported('audio/webm; codecs="opus"')}, `
+          + `audioSession: ${navigator.audioSession?.type}, chế độ: ${window.__duoplay?.audioMode}`);
+        const context = new AudioContext();
+        const output = context.createMediaStreamDestination();
+        const tone = context.createOscillator();
+        tone.connect(output);
+        tone.start();
+        await context.resume();
+        const recorder = new MediaRecorder(output.stream, { mimeType: 'audio/mp4' });
+        const parts = [];
+        recorder.ondataavailable = (e) => parts.push(e.data);
+        recorder.start();
+        setTimeout(() => recorder.stop(), 4000);
+        await next(recorder, 'stop');
+        const data = await new Blob(parts).arrayBuffer();
+        say(`thu được ${data.byteLength} byte, kiểu ${recorder.mimeType}`);
+
+        const media = document.createElement('audio');
+        media.disableRemotePlayback = true;
+        const source = new ManagedMediaSource();
+        media.src = URL.createObjectURL(source);
+        document.body.append(media);
+        await next(source, 'sourceopen');
+        const buffer = source.addSourceBuffer(type);
+        buffer.appendBuffer(data);
+        await next(buffer, 'updateend');
+        await media.play();
+        setTimeout(() => say(`KẾT QUẢ: đang phát ${!media.paused}, tới giây ${media.currentTime.toFixed(1)}, `
+          + `lỗi ${media.error?.message}`), 2500);
+      })().catch((error) => say(`KẾT QUẢ: lỗi ${error}`));
     </script>
     """
 }

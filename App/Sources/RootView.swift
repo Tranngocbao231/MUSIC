@@ -100,7 +100,9 @@ struct ControlBar: View {
                 BarButton(icon: "arrow.left.arrow.right", title: "Mở video") {
                     model.openInOtherService(from: model.music)
                 }
-                BarButton(icon: "pip.enter", title: "Cửa sổ") { model.music.run("togglePiP()") }
+                if !model.musicAudioOnly {
+                    BarButton(icon: "pip.enter", title: "Cửa sổ") { model.music.run("togglePiP()") }
+                }
             }
             BarButton(icon: "gearshape", title: "Cài đặt", state: updater.newApp == nil ? "" : "Có bản mới") {
                 model.showsSettings = true
@@ -231,6 +233,12 @@ private struct SettingsView: View {
                     Toggle("Tự xoay ngang khi xem video", isOn: $model.followsDevice)
                 } footer: {
                     Text("Xoay theo tay cầm kể cả khi iPhone đang khoá xoay. Tắt mục này nếu hay nằm xem.")
+                }
+                .listRowBackground(rowColor)
+                Section {
+                    Toggle("Tab Nhạc chỉ phát tiếng", isOn: $model.musicAudioOnly)
+                } footer: {
+                    Text("Không tải hình của video ca nhạc, chỉ hiện ảnh bìa đứng yên, đỡ tốn 5G. Đổi mục này sẽ tải lại trang Nhạc.")
                 }
                 .listRowBackground(rowColor)
                 Section {

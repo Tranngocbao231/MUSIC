@@ -54,6 +54,14 @@ final class PlayerModel: ObservableObject {
             reloadPages()
         }
     }
+    /// Tab Nhạc không tải hình, chỉ hiện ảnh bìa đứng yên.
+    @Published var musicAudioOnly: Bool {
+        didSet {
+            UserDefaults.standard.set(musicAudioOnly, forKey: "musicAudioOnly")
+            installFilters()
+            music.reload()
+        }
+    }
     @Published var autoPiP: Bool {
         didSet { UserDefaults.standard.set(autoPiP, forKey: "autoPiP") }
     }
@@ -74,6 +82,10 @@ final class PlayerModel: ObservableObject {
     let music = WebTab(role: .music)
     let updater = Updater()
     private let widget = WidgetBridge()
+    private let keeper = BackgroundKeeper()
+    private var isInBackground = false
+    /// Đã nghe nhạc từ lúc mở app: chỉ khi đó mới đáng giữ app thức ở nền.
+    private var hasPlayedMusic = false
 
     private var files = WebFiles.current()
     /// Xong khi bộ lọc đã gắn vào các trang; trước đó không được nạp trang nào.
@@ -84,8 +96,10 @@ final class PlayerModel: ObservableObject {
 
     init() {
         let defaults = UserDefaults.standard
-        defaults.register(defaults: ["blockAds": true, "autoPiP": true, "followsDevice": true, "frost": 0.35])
+        defaults.register(defaults: ["blockAds": true, "musicAudioOnly": true, "autoPiP": true, "followsDevice": true,
+                                     "frost": 0.35])
         blockAds = defaults.bool(forKey: "blockAds")
+        musicAudioOnly = defaults.bool(forKey: "musicAudioOnly")
         autoPiP = defaults.bool(forKey: "autoPiP")
         followsDevice = defaults.bool(forKey: "followsDevice")
         frost = defaults.double(forKey: "frost")
@@ -100,6 +114,7 @@ final class PlayerModel: ObservableObject {
         }
 
         MusicRemote.handler = { [weak self] command in await self?.perform(command) }
+        keeper.onExpire = { [weak self] in self?.widget.close() }
 
         let filtersReady = Task {
             rules = await Self.compileRules(files.blocklist)
@@ -151,7 +166,10 @@ final class PlayerModel: ObservableObject {
             isMusicPageOpen = value == "open"
             // Ở trang bài đang phát, vuốt xuống là để thu nhỏ chứ không phải "kéo để tải lại".
             music.webView.scrollView.bounces = !isMusicPageOpen
-        case "track": widget.receive(value)
+        case "track":
+            widget.receive(value)
+            if widget.track?.isPlaying == true { hasPlayedMusic = true }
+            keepAwake()
         case "share":
             if let url = URL(string: value) { shareRequests.send(url) }
         default: break
@@ -252,10 +270,10 @@ final class PlayerModel: ObservableObject {
     }
 
     #if DEBUG
-    func openDemo() {
+    func openDemo(_ html: String) {
         Task {
             await filtersReady?.value
-            music.loadDemo()
+            music.loadDemo(html)
             selected = .music
         }
     }
@@ -277,6 +295,7 @@ final class PlayerModel: ObservableObject {
     /// Bài chỉ có tiếng không vào PiP được, nên nhắc trang phát tiếp ở chế độ nền.
     func didEnterBackground() {
         OrientationController.shared.pause()
+        isInBackground = true
         endBackgroundTask()
         backgroundTask = UIApplication.shared.beginBackgroundTask { [weak self] in
             self?.endBackgroundTask()
@@ -284,12 +303,27 @@ final class PlayerModel: ObservableObject {
         Task {
             // Nhắc dày ở giây đầu, đúng lúc iOS dừng video: nhắc càng sớm thì khoảng lặng càng ngắn.
             await keepPlaying(every: 50_000_000, times: 24)
+            keepAwake() // sau giây đầu, để không chen vào lúc iOS đang chuyển tiếng sang chế độ nền
             await keepPlaying(every: 250_000_000, times: 12)
             endBackgroundTask()
         }
     }
 
+    /// Bài đang tạm dừng thì app vẫn phải thức để nút phát ở màn hình khoá và widget có tác dụng.
+    private func keepAwake() {
+        #if DEBUG
+        if CommandLine.arguments.contains("--khong-giu-app") { return } // kiem-thu.yml dùng để so sánh
+        #endif
+        if isInBackground, widget.isReady, hasPlayedMusic {
+            keeper.hold(isMusicPlaying: widget.track?.isPlaying == true)
+        } else {
+            keeper.release()
+        }
+    }
+
     func didReturn() {
+        isInBackground = false
+        keepAwake()
         for tab in tabs { tab.run("leaveAutoPiP()") }
         if dock == .expanded { OrientationController.shared.resume() }
         Task { await keepPlaying(every: 50_000_000, times: 24) }
@@ -336,7 +370,7 @@ final class PlayerModel: ObservableObject {
     }
 
     private func installFilters() {
-        for tab in tabs { tab.installFilters(blockAds: blockAds, rules: rules, files: files) }
+        for tab in tabs { tab.installFilters(blockAds: blockAds, audioOnly: musicAudioOnly, rules: rules, files: files) }
     }
 
     private func reloadPages() {

@@ -64,7 +64,7 @@ final class WebTab: NSObject, ObservableObject {
     }
 
     private var hasLoaded = false
-    private var filters: (blockAds: Bool, rules: WKContentRuleList?, files: WebFiles)?
+    private var filters: (blockAds: Bool, audioOnly: Bool, rules: WKContentRuleList?, files: WebFiles)?
 
     init(role: WebRole) {
         self.role = role
@@ -74,6 +74,10 @@ final class WebTab: NSObject, ObservableObject {
         configuration.allowsInlineMediaPlayback = true
         configuration.allowsPictureInPictureMediaPlayback = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
+        // Tuỳ chọn ẩn của WebKit: không cho trang Nhạc ngủ khi app nằm nền, để bấm phát là chạy ngay.
+        if role == .music, configuration.responds(to: Selector(("_setAlwaysRunsAtForegroundPriority:"))) {
+            configuration.setValue(true, forKey: "alwaysRunsAtForegroundPriority")
+        }
         // Khai báo giống Safari trên máy để nhận đúng bản web di động đầy đủ.
         let version = ProcessInfo.processInfo.operatingSystemVersion
         configuration.applicationNameForUserAgent =
@@ -111,8 +115,8 @@ final class WebTab: NSObject, ObservableObject {
 
     // MARK: Script
 
-    func installFilters(blockAds: Bool, rules: WKContentRuleList?, files: WebFiles) {
-        filters = (blockAds, rules, files)
+    func installFilters(blockAds: Bool, audioOnly: Bool, rules: WKContentRuleList?, files: WebFiles) {
+        filters = (blockAds, audioOnly, rules, files)
         let controller = webView.configuration.userContentController
         controller.removeAllContentRuleLists()
         if blockAds, let rules { controller.add(rules) }
@@ -121,7 +125,8 @@ final class WebTab: NSObject, ObservableObject {
 
     private func installScripts() {
         guard let filters else { return }
-        let config = "{ blockAds: \(filters.blockAds), role: '\(role.rawValue)', insets: \(insets.json) }"
+        let config = "{ blockAds: \(filters.blockAds), audioOnly: \(filters.audioOnly), "
+            + "role: '\(role.rawValue)', insets: \(insets.json) }"
         let controller = webView.configuration.userContentController
         controller.removeAllUserScripts()
         controller.addUserScript(WKUserScript(
@@ -156,9 +161,9 @@ final class WebTab: NSObject, ObservableObject {
     }
 
     #if DEBUG
-    func loadDemo() {
+    func loadDemo(_ html: String) {
         hasLoaded = true
-        webView.loadHTMLString(DemoPage.html, baseURL: role.homeURL)
+        webView.loadHTMLString(html, baseURL: role.homeURL)
     }
     #endif
 
