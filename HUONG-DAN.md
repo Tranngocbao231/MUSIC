@@ -55,6 +55,8 @@ Nếu GitHub không tự build:
 2. Trên Windows: cài iTunes và **iloader**, cắm cáp rồi cài SideStore theo <https://docs.sidestore.io>.
 3. Tin cậy Apple ID ở **Cài đặt > Cài đặt chung > VPN & Quản lý thiết bị**, và bật Chế độ nhà phát triển.
 4. Bật LocalDevVPN, mở SideStore > **My Apps > +** và chọn `DuoPlay.ipa`.
+5. Khi SideStore hỏi **App Contains Extensions**, chọn **Keep App Extensions (Register App ID for Each Extension)**.
+   Chọn Remove thì app vẫn chạy nhưng không có widget.
 
 SideStore chỉ tự làm mới khi LocalDevVPN đang kết nối. Nếu chính SideStore hết hạn, phải cắm máy tính chạy
 lại iloader. Tài khoản miễn phí chỉ giữ được 3 app cùng lúc. Nên dùng một Apple ID phụ.
@@ -67,6 +69,8 @@ Bấm **Cài đặt > Kiểm tra cập nhật** trong app. Có hai loại:
   lần mở và dùng bản mới từ lần mở sau. Nếu bản mới có lỗi, bấm **Quay về giao diện gốc**.
 - **Bản app mới**: nút răng cưa có chấm đỏ. Bấm **Cài bản … bằng SideStore**, SideStore sẽ tải, ký và cài đè. Cần cài
   app theo cách C và bật LocalDevVPN. Cài theo cách B thì vẫn phải dùng máy tính.
+
+SideStore có thể hỏi **App Contains Extensions** mỗi lần cài: luôn chọn **Keep App Extensions**, nếu không widget sẽ mất.
 
 Khi sửa file trong `App/Resources`, nhớ tăng số `version` trong `web.json` thì app mới nhận ra bản mới. Khi sửa code
 Swift, GitHub tự build và tạo bản phát hành.
@@ -98,6 +102,19 @@ Khi xem video:
 Video xoay theo tay cầm kể cả khi iPhone đang khoá xoay. Nếu hay nằm xem thì tắt **Tự xoay ngang khi xem video**
 trong Cài đặt. Truyền lên TV (Cast) và tải video về máy không có trong app.
 
+Khi nghe nhạc: vuốt trang bài đang phát xuống để thu nhỏ. Vuốt lên, vuốt ngang và kéo thanh tua vẫn như cũ.
+
+## Widget nghe nhạc
+
+Giữ ngón tay ở màn hình chính, bấm **Sửa > Thêm tiện ích**, tìm **DuoPlay** rồi chọn cỡ nhỏ hoặc cỡ vừa.
+
+- Widget hiện ảnh bìa, tên bài, ca sĩ và ba nút: bài trước, phát/dừng, bài tiếp theo. Cỡ vừa có thêm thanh thời gian.
+- App còn chạy (kể cả ở nền) thì bấm nút là có tác dụng ngay. App đã bị đóng, hoặc nhạc dừng quá 15 phút, thì bấm phát
+  sẽ mở app và phát lại bài gần nhất.
+- Widget chỉ điều khiển bên **Nhạc**, không điều khiển video.
+- iOS 18 không cho widget trong suốt tới hình nền, nên nền kính lấy màu từ ảnh bìa.
+- Dòng **Widget nghe nhạc** trong Cài đặt của app cho biết widget có dùng được không.
+
 ## Giao diện kính
 
 - **iOS 17 và 18** (máy bạn là 18.5): kính tự dựng, gồm lớp mờ, vệt sáng ở mép và viền tối. Kéo thanh
@@ -121,4 +138,6 @@ Chặn quảng cáo trái với điều khoản của YouTube, và app này khô
 ## Kiểm thử script
 
 Chạy `python -m http.server 8765` trong thư mục project, mở `http://localhost:8765/tests/` (chặn quảng cáo, phát nền)
-và `http://localhost:8765/tests/app.html` (trình phát) rồi bấm **Chạy kiểm thử**.
+và `http://localhost:8765/tests/app.html` (trình phát, trang duyệt, nhạc) rồi bấm **Chạy kiểm thử**.
+
+GitHub còn tự chạy app trên iPhone 12 giả lập (iOS 18.5) mỗi khi code đổi. Ảnh chụp nằm ở nhánh `anh-chup`.

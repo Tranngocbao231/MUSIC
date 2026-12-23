@@ -5,21 +5,26 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.1.0"
+    MARKETING_VERSION: "1.2.0"
     CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    # App và widget dùng chung một vùng nhớ, nên phải khai báo cùng một nhóm.
+    CODE_SIGN_ENTITLEMENTS: App/DuoPlay.entitlements
 targets:
   DuoPlay:
     type: application
     platform: iOS
     sources:
       - path: App/Sources
+      - path: App/Shared
       - path: App/Assets.xcassets
       - path: App/Resources
         buildPhase: resources
+    dependencies:
+      - target: DuoPlayWidget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.duoplay.app
-        TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     info:
@@ -32,6 +37,10 @@ targets:
         LSRequiresIPhoneOS: true
         UIBackgroundModes: [audio]
         UILaunchScreen: {}
+        # Liên kết từ widget vào app.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.duoplay.app
+            CFBundleURLSchemes: [duoplay]
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
@@ -41,6 +50,25 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+  DuoPlayWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: App/Widget
+      - path: App/Shared
+    settings:
+      base:
+        # Phải bắt đầu bằng mã của app thì công cụ cài đặt mới ký được.
+        PRODUCT_BUNDLE_IDENTIFIER: com.duoplay.app.widget
+    info:
+      path: Generated/Widget-Info.plist
+      properties:
+        CFBundleDisplayName: DuoPlay
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: vi
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
 schemes:
   DuoPlay:
     build:
