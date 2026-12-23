@@ -1,6 +1,6 @@
 """Gửi lệnh vào cổng mà widget dùng, lúc app nằm nền trên máy giả lập (xem .github/workflows/kiem-thu.yml).
 
-Dùng: DEVICE=<mã máy> lenh_nen.py lenh | doi-chung
+Dùng: DEVICE=<mã máy> lenh_nen.py lenh | avplayer | doi-chung
   lenh       từng nút của widget, rồi tạm dừng lâu ở nền và bấm phát lại
   doi-chung  cũng tạm dừng lâu nhưng tắt phần giữ app, để biết máy giả lập có cho app ngủ như iPhone thật không
 """
@@ -67,12 +67,20 @@ def plays_after_long_pause():
     return answer == (FIRST, True)
 
 
+def save_stack():
+    """App không trả lời: ghi lại nó đang kẹt ở đâu. Máy giả lập chạy app như một chương trình của Mac."""
+    pid = subprocess.run(["pgrep", "-x", "DuoPlay"], capture_output=True, text=True).stdout.split()
+    if pid:
+        subprocess.run(["sudo", "sample", pid[0], "2", "-file", "ket-qua/ket.txt"], capture_output=True)
+        subprocess.run(["sudo", "chmod", "a+r", "ket-qua/ket.txt"])
+
+
 def main(part):
     if part == "doi-chung":
         open_in_background("--khong-giu-app")
         print("KẾT QUẢ đối chứng: app", "vẫn thức" if plays_after_long_pause() else "đã ngủ", flush=True)
         return
-    open_in_background()
+    open_in_background(*(["--avplayer"] if part == "avplayer" else []))
     for name, word, wanted in [("Dừng", "toggle", (FIRST, False)), ("Phát", "toggle", (FIRST, True)),
                                ("Bài tiếp theo", "next", (SECOND, True)), ("Bài trước", "previous", (FIRST, True))]:
         print("trả lời ngay:", ask(word), flush=True)
@@ -82,4 +90,8 @@ def main(part):
     expect("vẫn đang phát", (FIRST, True))
 
 
-main(sys.argv[1])
+try:
+    main(sys.argv[1])
+except BaseException:
+    save_stack()
+    raise
