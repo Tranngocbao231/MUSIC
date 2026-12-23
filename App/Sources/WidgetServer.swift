@@ -1,7 +1,7 @@
 import Foundation
 import Network
 
-/// Cổng trong máy để widget tới lấy bài đang phát (xem `WidgetChannel`).
+/// Cổng trong máy để widget tới lấy bài đang phát và gửi lệnh (xem `WidgetChannel`).
 final class WidgetServer: @unchecked Sendable {
     // Mọi biến chỉ được đụng tới trên `queue`.
     private let queue = DispatchQueue(label: "com.duoplay.widget-server")
@@ -25,7 +25,10 @@ final class WidgetServer: @unchecked Sendable {
     }
 
     func stop() {
-        queue.sync { close() }
+        queue.sync {
+            payload = Data()
+            close()
+        }
     }
 
     /// Luôn mở cổng mới: iOS thu lại cổng cũ khi app ngủ mà không phải lúc nào cũng báo.
@@ -69,10 +72,26 @@ final class WidgetServer: @unchecked Sendable {
 
     private func serve(_ connection: NWConnection) {
         connection.start(queue: queue)
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 64) { [self] data, _, _, _ in
+            let request = data.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+            if request == WidgetChannel.nowRequest {
+                reply(to: connection)
+            } else if let command = MusicCommand(rawValue: request) {
+                Task {
+                    await MusicRemote.send(command)
+                    queue.async { [self] in reply(to: connection) }
+                }
+            } else {
+                connection.cancel() // không phải widget của mình
+            }
+        }
+        queue.asyncAfter(deadline: .now() + 15) { connection.cancel() }
+    }
+
+    private func reply(to connection: NWConnection) {
         connection.send(content: payload, contentContext: .finalMessage, isComplete: true,
                         completion: .contentProcessed { [weak self] error in
                             if error == nil { self?.fetchedAt = .now }
                         })
-        queue.asyncAfter(deadline: .now() + 5) { connection.cancel() }
     }
 }
