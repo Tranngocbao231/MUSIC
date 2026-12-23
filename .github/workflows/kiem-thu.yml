@@ -1,7 +1,8 @@
 name: Chạy thử trên iPhone 12 giả lập
 
 # Đặt widget thật lên màn hình chính của iPhone 12 giả lập (iOS 18.5), phát một trang nhạc giả rồi bấm
-# từng nút trên widget (App/Tests). Ảnh chụp và nhật ký nằm ở nhánh `anh-chup`, mỗi lần chạy thay bằng bộ mới.
+# từng nút trên widget (App/Tests). Chạy trên hai loại máy cùng lúc vì máy của GitHub lúc nhanh lúc chậm. Ảnh chụp và
+# nhật ký nằm ở nhánh `anh-chup-intel` và `anh-chup-arm`, mỗi lần chạy thay bằng bộ mới.
 on:
   push:
     branches: [main]
@@ -20,7 +21,15 @@ concurrency:
 
 jobs:
   chay-thu:
-    runs-on: macos-15-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - may: macos-15-intel
+            nhanh: anh-chup-intel
+          - may: macos-15
+            nhanh: anh-chup-arm
+    runs-on: ${{ matrix.may }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -39,7 +48,7 @@ jobs:
           mkdir ket-qua
           xcodebuild build-for-testing -quiet \
             -project DuoPlay.xcodeproj -scheme DuoPlay \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=x86_64 CODE_SIGN_IDENTITY=- \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS="$(uname -m)" CODE_SIGN_IDENTITY=- \
             2>&1 | tee ket-qua/build.txt
 
       - name: Bật iPhone 12 (iOS 18.5)
@@ -48,7 +57,51 @@ jobs:
           echo "DEVICE=$device" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$device" -b
 
-      - name: Thử widget
+      # Gửi lệnh thẳng vào cổng mà widget dùng, lúc app nằm nền. Máy giả lập dùng chung mạng với máy Mac.
+      - name: Thử lệnh Dừng, Phát, Bài tiếp theo
+        shell: bash
+        run: |
+          xcrun simctl install "$DEVICE" build/Build/Products/Debug-iphonesimulator/DuoPlay.app
+          xcrun simctl launch "$DEVICE" com.duoplay.app --demo
+          python3 - <<'PY' 2>&1 | tee ket-qua/lenh-truc-tiep.txt
+          import json, os, socket, subprocess, sys, time
+
+          def ask(word):
+              with socket.create_connection(("127.0.0.1", 47823), timeout=20) as link:
+                  link.sendall(word.encode())
+                  data = b""
+                  while chunk := link.recv(1 << 16):
+                      data += chunk
+              track = json.loads(data)["track"]
+              return track["title"], track["isPlaying"]
+
+          def expect(name, wanted, seconds=20):
+              end, seen = time.time() + seconds, None
+              while time.time() < end:
+                  try:
+                      seen = ask("now")
+                  except (OSError, ValueError) as error:
+                      seen = repr(error)
+                  if seen == wanted:
+                      print("ĐẠT", name, seen, flush=True)
+                      return
+                  time.sleep(1)
+              sys.exit(f"HỎNG {name}: cần {wanted}, nhận {seen}")
+
+          expect("mở app", ("Bài thử số 1", True), 90)
+          subprocess.run(["xcrun", "simctl", "launch", os.environ["DEVICE"], "com.apple.Preferences"], check=True)
+          time.sleep(5)
+          expect("app nằm nền", ("Bài thử số 1", True))
+          for name, word, wanted in [("Dừng", "toggle", ("Bài thử số 1", False)),
+                                     ("Phát", "toggle", ("Bài thử số 1", True)),
+                                     ("Bài tiếp theo", "next", ("Bài thử số 2", True)),
+                                     ("Bài trước", "previous", ("Bài thử số 1", True))]:
+              print("trả lời ngay:", ask(word), flush=True)
+              expect(name, wanted)
+          PY
+
+      - name: Thử nút trên widget
+        if: ${{ !cancelled() && env.DEVICE }}
         shell: bash
         run: |
           thu() {
@@ -63,12 +116,13 @@ jobs:
       - name: Nhật ký
         if: always() && env.DEVICE
         run: |
-          xcrun simctl spawn "$DEVICE" log show --last 8m --style compact \
-            --predicate 'process BEGINSWITH "DuoPlay" AND eventMessage BEGINSWITH "[dp]"' > ket-qua/nhat-ky.txt
+          xcrun simctl spawn "$DEVICE" log show --last 20m --style compact \
+            --predicate 'process BEGINSWITH "DuoPlay" AND eventMessage BEGINSWITH "[dp]"' > ket-qua/nhat-ky.txt &
           # iOS xử lý nút bấm trên widget ra sao.
-          xcrun simctl spawn "$DEVICE" log show --last 8m --style compact \
+          xcrun simctl spawn "$DEVICE" log show --last 20m --style compact \
             --predicate 'eventMessage CONTAINS "MusicIntent" AND NOT eventMessage CONTAINS "AdaptiveMusicApp"' \
-            | tail -c 300000 > ket-qua/lenh.txt
+            | tail -c 300000 > ket-qua/lenh.txt &
+          wait
 
       - name: App có bị văng không
         if: always()
@@ -85,7 +139,7 @@ jobs:
         if: always()
         run: |
           cd ket-qua
-          git init -q -b anh-chup
+          git init -q -b ${{ matrix.nhanh }}
           git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Ảnh chụp của ${GITHUB_SHA:0:7}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" anh-chup
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" ${{ matrix.nhanh }}
