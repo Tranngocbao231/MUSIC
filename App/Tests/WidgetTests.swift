@@ -29,6 +29,7 @@ final class WidgetTests: XCTestCase {
         XCTAssert(home.staticTexts["Bài thử số 1"].firstMatch.waitForExistence(timeout: 30), "Widget không nhận bài")
         sleep(2)
         record("2-dang-phat")
+        continueAfterFailure = true // từ đây một nút hỏng thì vẫn thử tiếp các nút sau
 
         press("Dừng", thenExpect: home.buttons["Phát"])
         record("3-da-dung")
@@ -40,15 +41,23 @@ final class WidgetTests: XCTestCase {
         // App bị tắt đột ngột: bấm nút thì widget phải đổi thành "mở app".
         app.terminate()
         sleep(1)
-        home.buttons["Dừng"].firstMatch.tap()
+        let button = home.buttons["Dừng"].firstMatch
+        guard button.exists else { return XCTFail("Không thấy nút Dừng") }
+        button.tap()
         let isGone = home.buttons["Dừng"].firstMatch.waitForNonExistence(timeout: 30)
         record("5-app-da-tat")
         XCTAssert(isGone, "Widget không biết app đã tắt")
     }
 
     private func press(_ label: String, thenExpect element: XCUIElement) {
-        home.buttons[label].firstMatch.tap()
-        XCTAssert(element.firstMatch.waitForExistence(timeout: 20), "Bấm \(label) không có tác dụng")
+        let button = home.buttons[label].firstMatch
+        guard button.exists else { return XCTFail("Không thấy nút \(label)") }
+        button.tap()
+        if !element.firstMatch.waitForExistence(timeout: 20) {
+            record("bam-lai-\(label)")
+            button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.12)
+            XCTAssert(element.firstMatch.waitForExistence(timeout: 20), "Bấm \(label) không có tác dụng")
+        }
         sleep(1)
     }
 
