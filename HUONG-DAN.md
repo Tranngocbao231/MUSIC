@@ -78,11 +78,15 @@ Swift, GitHub tự build và tạo bản phát hành.
 ## Dùng app
 
 - Thanh dưới cùng bắt đầu bằng hai nút **Video / Nhạc**. Bên Video có Trang chủ, Shorts, Đăng ký, Bạn. Bên Nhạc có Trộn
-  bài, Lặp lại, Mở video (chuyển bài đang nghe sang YouTube) và Cửa sổ nổi. Nút có nền sẫm là đang bật.
+  bài, Lặp lại và Mở video (chuyển bài đang nghe sang YouTube). Nút có nền sẫm là đang bật.
+- Bên Nhạc chỉ tải tiếng, video ca nhạc hiện ảnh bìa đứng yên cho đỡ tốn 5G. Muốn xem hình thì bấm **Mở video**, hoặc tắt
+  **Tab Nhạc chỉ phát tiếng** trong Cài đặt (khi đó có thêm nút Cửa sổ nổi).
 - Trộn bài dùng cho playlist và album; bấm vào sẽ chuyển sang bài khác. Danh sách YouTube tự tạo từ một bài lẻ
   có thể không trộn được.
 - Hai bên dùng chung đăng nhập. Phát bên này thì bên kia tự dừng.
-- Vuốt về màn hình chính là video tự thành cửa sổ nổi. Bài chỉ có tiếng thì phát nền.
+- Vuốt về màn hình chính là video tự thành cửa sổ nổi. Nhạc thì phát nền.
+- Tạm dừng nhạc khi app ở nền: app thức thêm 2 giờ để bấm phát ở màn hình khoá hoặc widget là chạy tiếp. Quá 2 giờ, hoặc
+  vuốt tắt hẳn app, thì phải mở lại app.
 - **Cài đặt** trong app hiện ngày chữ ký hết hạn.
 
 Khi xem video:
@@ -109,7 +113,7 @@ Khi nghe nhạc: vuốt trang bài đang phát xuống để thu nhỏ. Vuốt l
 Giữ ngón tay ở màn hình chính, bấm **Sửa > Thêm tiện ích**, tìm **DuoPlay** rồi chọn cỡ nhỏ hoặc cỡ vừa.
 
 - Widget hiện ảnh bìa, tên bài, ca sĩ và ba nút: bài trước, phát/dừng, bài tiếp theo. Cỡ vừa có thêm thanh thời gian.
-- App còn chạy (kể cả ở nền) thì bấm nút là có tác dụng ngay. App đã bị đóng, hoặc nhạc dừng quá 15 phút, thì bấm phát
+- App còn chạy (kể cả ở nền) thì bấm nút là có tác dụng ngay. App đã bị đóng, hoặc nhạc dừng quá 2 giờ, thì bấm phát
   sẽ mở app và phát lại bài gần nhất.
 - Widget chỉ điều khiển bên **Nhạc**, không điều khiển video.
 - iOS 18 không cho widget trong suốt tới hình nền, nên nền kính lấy màu từ ảnh bìa.
@@ -142,4 +146,6 @@ Chặn quảng cáo trái với điều khoản của YouTube, và app này khô
 Chạy `python -m http.server 8765` trong thư mục project, mở `http://localhost:8765/tests/` (chặn quảng cáo, phát nền)
 và `http://localhost:8765/tests/app.html` (trình phát, trang duyệt, nhạc) rồi bấm **Chạy kiểm thử**.
 
-GitHub còn tự chạy app trên iPhone 12 giả lập (iOS 18.5) mỗi khi code đổi. Ảnh chụp nằm ở nhánh `anh-chup`.
+GitHub còn tự chạy app trên iPhone 12 giả lập (iOS 18.5) mỗi khi code đổi. Ảnh chụp và nhật ký nằm ở các nhánh
+`anh-chup-widget`, `anh-chup-lenh` và `anh-chup-doi-chung`. Đừng sửa file trong `.github/workflows` lúc **Build IPA** đang
+chạy: GitHub sẽ không cho nó phát hành.
