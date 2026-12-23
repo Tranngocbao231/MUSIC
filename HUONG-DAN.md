@@ -81,6 +81,9 @@ Swift, GitHub tự build và tạo bản phát hành.
   bài, Lặp lại và Mở video (chuyển bài đang nghe sang YouTube). Nút có nền sẫm là đang bật.
 - Bên Nhạc chỉ tải tiếng, video ca nhạc hiện ảnh bìa đứng yên cho đỡ tốn 5G. Muốn xem hình thì bấm **Mở video**, hoặc tắt
   **Tab Nhạc chỉ phát tiếng** trong Cài đặt (khi đó có thêm nút Cửa sổ nổi).
+- Trang chủ bên Video: bấm lại nút **Trang chủ** khi đang ở đầu trang (hoặc kéo xuống) để lấy đề xuất mới. Video tự phát
+  thử không bị tính là đã xem. Trang chủ ẩn video đăng từ 8 năm trước trở lên và video có "chủ tịch", "siêu nhân" trong tiêu
+  đề; đổi ở dòng `hiddenYears`, `hiddenWords` đầu file `App/Resources/app.js`.
 - Trộn bài dùng cho playlist và album; bấm vào sẽ chuyển sang bài khác. Danh sách YouTube tự tạo từ một bài lẻ
   có thể không trộn được.
 - Hai bên dùng chung đăng nhập. Phát bên này thì bên kia tự dừng.
