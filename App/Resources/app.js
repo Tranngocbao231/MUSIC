@@ -11,8 +11,13 @@
   // `dragLevels` chỉ có khi bản app cài trên máy biết chỉnh độ sáng và âm lượng.
   const config = Object.assign({
     role: 'browse', dragSeek: true, dragLevels: false, frost: 0.35,
-    // Trang chủ không hiện video đăng từ ngần này năm trở lên, hoặc có những chữ này trong tiêu đề.
+    // Trang chủ không hiện video có những chữ này trong tiêu đề, hoặc của kênh lạ mà đăng từ ngần này năm trở lên.
     hiddenYears: 8, hiddenWords: ['chủ tịch', 'siêu nhân'],
+    // Video của kênh lạ chỉ hiện khi tiêu đề có một trong những chữ này.
+    favoriteWords: ['doraemon', 'nobita', 'conan', 'pc', 'cpu', 'gpu', 'vga', 'ram', 'ssd', 'rtx', 'gtx', 'ryzen', 'intel',
+      'amd', 'nvidia', 'card đồ h(?:ọa|oạ)', 'game', 'games', 'gaming', 'gta', 'ananta', 'wuthering waves', 'steam', 'mì tôm',
+      'marvel', 'mcu', 'avengers?', 'doomsday', 'doom', 'secret wars', 'iron man', 'tony stark', 'robert downey', 'captain america',
+      'thor', 'loki', 'spider-?man', 'người nhện', 'hậu hoàng'],
   }, window.__duoplayConfig);
   const root = document.documentElement;
   const send = (message) => window.webkit?.messageHandlers?.duoplay?.postMessage(message);
@@ -93,15 +98,140 @@
   };
   api.setOptions({});
 
+  // Kính cho các phần của chính trang YouTube, cùng công thức với thanh tác vụ (Glass.swift).
+  const PANE = `
+    background: linear-gradient(rgb(255 255 255 / .2), transparent 50%), rgb(0 0 0 / calc(.16 + .34 * var(--dp-frost))) !important;
+    box-shadow: inset 1px 1px 1px rgb(255 255 255 / .5), inset -1px -1px 1px rgb(255 255 255 / .3),
+      0 0 0 .5px rgb(0 0 0 / .35), 0 4px 10px rgb(0 0 0 / .3) !important;`;
+  const GLASS = `${PANE}
+    -webkit-backdrop-filter: blur(calc(4px + 16px * var(--dp-frost))) saturate(1.8) !important;
+    backdrop-filter: blur(calc(4px + 16px * var(--dp-frost))) saturate(1.8) !important;`;
+  // Kính cho những thứ có rất nhiều trên trang (dòng bài hát, thẻ video): không làm mờ riêng từng cái để cuộn nhẹ.
+  const ROW = `
+    background: linear-gradient(rgb(255 255 255 / .1), transparent 50%), rgb(255 255 255 / .05) !important;
+    box-shadow: inset 1px 1px 1px rgb(255 255 255 / .28), inset -1px -1px 1px rgb(255 255 255 / .16) !important;`;
+  // Bảng chọn và hộp thoại có chữ nhỏ nên nền tối và mờ hơn.
+  const SHEET = `
+    background: linear-gradient(rgb(255 255 255 / .16), transparent 60px), rgb(20 20 22 / calc(.4 + .3 * var(--dp-frost))) !important;
+    -webkit-backdrop-filter: blur(calc(18px + 16px * var(--dp-frost))) saturate(1.8) !important;
+    backdrop-filter: blur(calc(18px + 16px * var(--dp-frost))) saturate(1.8) !important;
+    box-shadow: inset 1px 1px 1px rgb(255 255 255 / .45), inset -1px -1px 1px rgb(255 255 255 / .25), 0 12px 40px rgb(0 0 0 / .5) !important;`;
+  // Hai lớp ở đầu để thắng các quy tắc của trang.
+  const SEARCHING = 'html.dp.dp-browse ytm-mobile-topbar-renderer:has(> c3-overlay)';
+  const SEARCH_BOX = 'html.dp.dp-browse yt-searchbox';
+
+  // Nút, chip và bảng chọn dùng chung cho hai trang YouTube (danh sách và trang đang xem).
+  const YOUTUBE = `
+      /* Nền tối có chút màu để kính ánh lên; trên cùng trùng màu dải sau thanh trạng thái. */
+      html { background: #0f0f0f !important; }
+      body { background: none !important; }
+      body::after {
+        content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+        background: linear-gradient(#0f0f0f 48px, transparent 220px),
+          radial-gradient(at 0 35%, #4a1424, transparent 55%), radial-gradient(at 100% 80%, #1b2456, transparent 60%), #0f0f0f;
+      }
+      html.dp button.ytSpecButtonShapeNextHost:is(.ytSpecButtonShapeNextTonal, .ytSpecButtonShapeNextOutline),
+      html.dp a.ytSpecButtonShapeNextHost:is(.ytSpecButtonShapeNextTonal, .ytSpecButtonShapeNextOutline) { border-color: transparent; ${PANE} }
+      html.dp .ytChipShapeInactive, html.dp ytm-chip-cloud-chip-renderer:not([aria-selected=true]) .chip-container { border-radius: 16px !important; ${PANE} }
+      html.dp .ytChipShapeActive, html.dp ytm-chip-cloud-chip-renderer[aria-selected=true] .chip-container { border-radius: 16px !important; }
+      /* Danh sách dạng dòng: mỗi dòng một khung kính. */
+      html.dp :is(ytm-compact-video-renderer, ytm-compact-playlist-renderer, ytm-compact-channel-renderer).item {
+        box-sizing: border-box; width: auto !important; margin: 0 8px 8px !important; padding: 8px 0 !important; border-radius: 18px; overflow: hidden; ${ROW}
+      }
+      html.dp ytm-video-with-context-renderer.item, html.dp ytm-channel-featured-video-renderer.item {
+        box-sizing: border-box; width: auto !important; margin: 0 12px 12px !important; border-radius: 20px; overflow: hidden; ${ROW}
+      }
+      html.dp :is(ytm-feed-filter-chip-bar-renderer, ytm-channel-list-sub-menu-renderer, ytm-related-chip-cloud-renderer .chip-bar) {
+        background: rgb(15 15 15 / .6) !important; box-shadow: inset 0 -1px rgb(255 255 255 / .1);
+        -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);
+      }
+      html.dp .ytVideoMetadataCarouselViewModelHost { border-radius: 20px !important; ${ROW} }
+      html.dp .ytSpecBottomSheetLayoutHost { bottom: calc(var(--dp-sheet-gap) + 8px) !important; border-radius: 24px !important; ${SHEET} }
+      html.dp .engagement-panel-section-list-background { background: none !important; }
+      html.dp .engagement-panel-container { border-radius: 24px 24px 0 0 !important; ${SHEET} }
+      html.dp :is(.dialog, .ytSpecDialogLayoutHost, .ytmDrawerLayoutContainerDrawerLayout) { border-radius: 24px !important; ${SHEET} }`;
+
   const LAYOUT = {
     browse: `
+      html { --dp-sheet-gap: var(--dp-bottom); }
+      ${YOUTUBE}
+
+      html.dp-browse ytm-mobile-topbar-renderer:not(:has(> c3-overlay)) {
+        background: linear-gradient(#0f0f0f, rgb(15 15 15 / .6)) !important;
+        -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);
+      }
+
+      /* Mỗi video là một khung kính. */
+      ytm-rich-item-renderer.rich-item-single-standard-column {
+        box-sizing: border-box; width: calc(100vw - 24px) !important;
+        margin: 0 12px 12px !important; padding-bottom: 12px !important; border-radius: 20px; overflow: hidden; ${ROW}
+      }
+      ytm-rich-item-renderer.rich-item-single-standard-column > * { margin-bottom: 0 !important; }
+
       ytm-pivot-bar-renderer { display: none !important; }
       ytm-app { padding-bottom: calc(var(--dp-bottom) + 12px) !important; }
       yt-reel-player-overlay-view-model { transform: translateY(calc(-1 * var(--dp-bottom))); }
-      [dp-unwanted] { display: none !important; }`,
+      [dp-unwanted] { display: none !important; }
+
+      /* Trang tìm kiếm: các mảnh kính nổi trên trang đang mở đã được làm mờ. */
+      ${SEARCHING}, ${SEARCHING} > header { background: none !important; }
+      ${SEARCHING} > c3-overlay {
+        background: linear-gradient(#0f0f0f, rgb(15 15 15 / .3) 140px) !important;
+        -webkit-backdrop-filter: blur(calc(6px + 20px * var(--dp-frost))) saturate(1.5);
+        backdrop-filter: blur(calc(6px + 20px * var(--dp-frost))) saturate(1.5);
+      }
+      ${SEARCHING} .mobile-topbar-back-arrow {
+        display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin: 4px 8px 4px 12px; padding: 0;
+        border-radius: 50%; ${GLASS}
+      }
+      ${SEARCH_BOX}, ${SEARCH_BOX} .ytSearchboxComponentInputContainer { height: 40px; }
+      ${SEARCH_BOX} .ytSearchboxComponentInputBox {
+        height: 40px; padding: 0 44px 0 16px; border-radius: 20px; ${GLASS}
+      }
+      ${SEARCH_BOX} .ytSearchboxComponentInput { font-size: 16px; }
+      ${SEARCH_BOX} .ytSearchboxComponentClearButton { padding: 0 8px; }
+      ${SEARCH_BOX} .ytSearchboxComponentSearchButton {
+        position: relative; width: 44px; height: 40px; margin: 0 0 0 -44px; padding: 0 0 0 6px; background: none !important;
+      }
+      ${SEARCH_BOX} .ytSearchboxComponentVoiceSearchWrapper {
+        flex: none; width: 40px; height: 40px; margin: 0 0 0 8px; border-radius: 50%; ${GLASS}
+      }
+      ${SEARCH_BOX} .ytSearchboxComponentInputWrapper { padding-right: 12px; }
+
+      /* Mỗi gợi ý là một khung kính. Nền phía sau đã mờ sẵn nên từng khung không phải làm mờ lại, cuộn sẽ nhẹ hơn. */
+      ${SEARCH_BOX} .ytSearchboxComponentSuggestionsContainer {
+        inset: 48px 0 auto !important; width: auto !important; height: auto !important; max-height: calc(100vh - 48px) !important;
+        box-sizing: border-box; padding: 12px 12px calc(var(--dp-bottom) + 8px); background: none !important;
+        overscroll-behavior: contain; scrollbar-width: none;
+        -webkit-mask-image: linear-gradient(transparent, #000 12px); mask-image: linear-gradient(transparent, #000 12px);
+      }
+      ${SEARCH_BOX} .ytSearchboxComponentSuggestionsContainer:empty { display: none; }
+      ${SEARCH_BOX} .ytSuggestionComponentSuggestion {
+        height: 48px; margin-bottom: 8px; border: 0; border-radius: 24px; overflow: hidden; color: #fff; font-size: 16px; ${PANE}
+      }
+      ${SEARCH_BOX} .ytSuggestionComponentSuggestion:active { filter: brightness(1.5); }
+      ${SEARCH_BOX} .ytSuggestionComponentText { flex: 1; min-width: 0; align-items: center; padding: 0 0 0 14px; }
+      ${SEARCH_BOX} .ytSuggestionComponentText::before {
+        content: ''; flex: none; width: 24px; height: 24px; margin-right: 12px; background: rgb(255 255 255 / .65);
+        clip-path: path('M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z');
+      }
+      ${SEARCH_BOX} .ytSuggestionComponentPersonalizedSuggestion .ytSuggestionComponentText::before {
+        clip-path: path('M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.25 2.52.77-1.28-3.52-2.09V8H12z');
+      }
+      ${SEARCH_BOX} .ytSuggestionComponentLeftContainer { flex: 1; min-width: 0; }
+      ${SEARCH_BOX} .ytSuggestionComponentLeftContainer > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      ${SEARCH_BOX} .ytSuggestionComponentRemoveLink { padding: 14px 16px; color: rgb(255 255 255 / .6); }
+      ${SEARCH_BOX} .ytSuggestionComponentQueryBuilderButton {
+        justify-content: center; width: 48px; height: 48px; padding: 0; background: none; opacity: .6;
+      }
+      ${SEARCH_BOX} .ytSuggestionComponentQueryBuilderButtonIcon { height: 24px; padding: 0; }
+
+      /* Trang kết quả: ô từ khoá ở đầu trang. */
+      ytm-mobile-topbar-renderer .search-bar { ${GLASS} }`,
 
     player: `
-      html, body { background: #0f0f0f !important; }
+      html { --dp-sheet-gap: var(--dp-home); }
+      ${YOUTUBE}
       ytm-mobile-topbar-renderer, .mobile-topbar-header-background, ytm-pivot-bar-renderer
         { display: none !important; }
       ytm-app { padding: var(--dp-top) 0 calc(var(--dp-home) + 16px) !important; }
@@ -136,14 +266,13 @@
       ytmusic-app-layout > #player-bar-background { display: none !important; }
       ytmusic-app-layout > ytmusic-player-bar {
         left: 12px !important; bottom: calc(var(--dp-bottom) + 4px) !important;
-        width: calc(100vw - 24px) !important; border-radius: 16px; overflow: hidden;
-        box-shadow: 0 0 0 .5px rgba(255,255,255,.22), 0 8px 24px rgba(0,0,0,.5);
+        width: calc(100vw - 24px) !important; border-radius: 22px; overflow: hidden; ${GLASS}
       }
 
       /* Ảnh/video nhỏ trong thanh đó thật ra là trình phát, định vị theo trang bài đang phát. */
       ytmusic-app-layout:not([player-page-open]) ytmusic-player#player {
         left: 20px !important; top: auto !important; bottom: calc(var(--dp-bottom) + 12px - var(--dp-home)) !important;
-        border-radius: 8px; overflow: hidden;
+        border-radius: 14px; overflow: hidden;
       }
 
       /* Trang bài đang phát: chừa tai thỏ và thanh vuốt. */
@@ -165,7 +294,8 @@
       body:has(ytmusic-player-page[player-page-ui-state=TABS_VIEW]) > #dp-music-tools { display: none; }
 
       /* Chỉ phát tiếng: video ca nhạc hiện ảnh đứng yên thay cho hình. */
-      html.dp-still ytmusic-player #movie_player { background: #000 var(--dp-cover) center / contain no-repeat !important; }
+      html.dp-still ytmusic-player, html.dp-still ytmusic-player #movie_player { background: none !important; }
+      html.dp-still ytmusic-player #movie_player { background: var(--dp-cover) center / contain no-repeat !important; }
       html.dp-still ytmusic-player .html5-video-container { opacity: 0 !important; }
 
       /* Trang này giãn dòng rất rộng cho chữ Việt; thu lại để iPhone thấy được nhiều hơn. */
@@ -176,7 +306,57 @@
       ytmusic-carousel-shelf-basic-header-renderer .strapline { line-height: 1.3 !important; }
       :is(ytmusic-two-row-item-renderer, ytmusic-responsive-list-item-renderer)
         :is(.title, .subtitle, .secondary-flex-columns) { line-height: 1.4 !important; }
-      ytmusic-carousel-shelf-renderer :is(#previous-items-button, #next-items-button) { display: none !important; }`,
+      ytmusic-carousel-shelf-renderer :is(#previous-items-button, #next-items-button) { display: none !important; }
+
+      /* Nền là ảnh bìa bài đang phát đã làm mờ, để các mảnh kính có màu mà ánh lên. */
+      #dp-ambient {
+        position: fixed; inset: -80px; z-index: -1; pointer-events: none;
+        background: #0a0a0e radial-gradient(at 15% 15%, #7a3b8f, transparent 45%) center / cover;
+        filter: blur(48px) saturate(1.7) brightness(.42);
+      }
+      ytmusic-browse-response > #background { display: none !important; }
+      ytmusic-browse-response > .background-gradient { background: none !important; }
+      ytmusic-app-layout > #nav-bar-background {
+        background: rgb(0 0 0 / .3) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(1.8); backdrop-filter: blur(18px) saturate(1.8);
+      }
+      ytmusic-app-layout > #nav-bar-divider { background: rgb(255 255 255 / .1) !important; }
+
+      ytmusic-responsive-list-item-renderer, ytmusic-player-queue-item { border-radius: 16px !important; ${ROW} }
+      ytmusic-responsive-list-item-renderer { box-sizing: border-box !important; padding: 0 2px 0 10px !important; }
+      ytmusic-player-queue-item { margin-bottom: 6px; }
+
+      ytmusic-chip-cloud-chip-renderer a.ytmusic-chip-cloud-chip-renderer { border-radius: 18px !important; }
+      ytmusic-chip-cloud-chip-renderer:not([is-selected]) a.ytmusic-chip-cloud-chip-renderer { ${PANE} }
+      ytmusic-chip-cloud-chip-renderer:not([is-selected]) :is(a, .text, yt-icon) { color: #fff !important; fill: #fff !important; }
+      :is(ytmusic-two-row-item-renderer, ytmusic-carousel) ytmusic-thumbnail-renderer { border-radius: 16px !important; }
+      ytmusic-responsive-header-renderer #action-buttons > *, ytmusic-player-controls .controls > yt-icon-button,
+      button:is(.ytSpecButtonShapeNextTonal, .ytSpecButtonShapeNextOutline) { ${PANE} }
+      ytmusic-player-controls .controls > yt-icon-button { border-radius: 50%; }
+
+      ytmusic-popup-container :is(tp-yt-paper-listbox, tp-yt-paper-dialog, ytmusic-dialog) { border: 0 !important; border-radius: 24px !important; ${SHEET} }
+      #guide #contentContainer { ${SHEET} }
+      #guide #guide-wrapper { background: none !important; border: 0 !important; }
+
+      /* Tìm kiếm: giống bên Video, mỗi gợi ý là một khung kính trên nền đã làm mờ. */
+      ytmusic-app-layout:has(ytmusic-search-box[opened]) > #nav-bar-background {
+        height: 100vh !important; opacity: 1 !important; background: rgb(5 5 8 / .4) !important;
+        -webkit-backdrop-filter: blur(calc(6px + 20px * var(--dp-frost))) saturate(1.5);
+        backdrop-filter: blur(calc(6px + 20px * var(--dp-frost))) saturate(1.5);
+      }
+      ytmusic-nav-bar:has(ytmusic-search-box[opened]) > :is(#left-content, #right-content) { visibility: hidden; }
+      ytmusic-search-box[opened] .search-box { border: 0 !important; border-radius: 21px !important; ${PANE} }
+      ytmusic-search-box #suggestion-list { top: 50px !important; border: 0 !important; padding: 0 !important; }
+      ytmusic-search-box :is(#suggestion-list, ytmusic-search-suggestions-section) { background: none !important; }
+      ytmusic-search-suggestion { margin-bottom: 8px; border-radius: 24px; overflow: hidden; ${PANE} }
+
+      /* Trang bài đang phát là một tấm kính mờ trượt lên trên danh sách. */
+      ytmusic-app-layout > ytmusic-player-page, ytmusic-player-page > .content > :is(.top-player-bar, .background-gradient),
+      ytmusic-player-page #side-panel { background: none !important; }
+      ytmusic-app-layout > ytmusic-player-page::before {
+        background: rgb(5 5 7 / .5); -webkit-backdrop-filter: blur(36px) saturate(1.5); backdrop-filter: blur(36px) saturate(1.5);
+      }
+      ytmusic-player-page[player-page-ui-state=TABS_VIEW] #side-panel { border-radius: 24px 24px 0 0; ${SHEET} }`,
   };
   root.append(el('style', { textContent: LAYOUT[config.role] }));
 
@@ -255,16 +435,67 @@
     });
   }
 
-  // Bỏ khỏi trang chủ những video người dùng không muốn thấy. Tìm kiếm, kênh, lịch sử và các mục lọc khác
-  // trên trang chủ (ví dụ "Đã xem") vẫn hiện đủ.
+  // Gu của người dùng là những kênh đã xem trong hai tuần trước, đọc từ trang "Video đã xem" và chỉ lưu trên máy.
+  // Bỏ qua tuần này, vì video lạ vừa lỡ bấm vào chưa phải là gu.
+  const TASTE_KEY = 'dp-taste';
+  const TASTE_AGE = 12 * 3600 * 1000;
+  const plain = (text) => (text || '').normalize('NFC').toLowerCase().trim();
+
+  function channelsWatched(page) {
+    const literal = /ytInitialData\s*=\s*'((?:[^'\\]|\\.)*)'/.exec(page)[1];
+    const data = JSON.parse(literal.replace(/\\(?:x([0-9a-f]{2})|(.))/gi,
+      (_, code, char) => (code ? String.fromCharCode(parseInt(code, 16)) : char)));
+    const thisWeek = new Set(['hôm nay', 'hôm qua', 'today', 'yesterday']);
+    for (let day = new Date(), left = (day.getDay() + 6) % 7; left >= 0; left--, day.setDate(day.getDate() - 1)) {
+      for (const language of ['vi', 'en']) thisWeek.add(plain(day.toLocaleDateString(language, { weekday: 'long' })));
+    }
+    const channels = new Set();
+    const visit = (node, isOld) => {
+      if (!node || typeof node !== 'object') return;
+      const section = node.itemSectionRenderer;
+      const video = node.compactVideoRenderer || node.videoWithContextRenderer;
+      if (section) {
+        const day = /"text":"([^"]+)"/.exec(JSON.stringify(section.header || ''))?.[1];
+        visit(section.contents, !!day && !thisWeek.has(plain(day)));
+      } else if (video) {
+        if (isOld) channels.add(plain(video.shortBylineText?.runs?.[0]?.text));
+      } else {
+        for (const child of Object.values(node)) visit(child, isOld);
+      }
+    };
+    visit(data, false);
+    channels.delete('');
+    return [...channels];
+  }
+
+  // Trả về kênh đã nhớ ngay lập tức, rồi gọi `onChange` nếu phải đọc lại.
+  function learnTaste(onChange) {
+    let known = {};
+    try { known = JSON.parse(localStorage.getItem(TASTE_KEY)) || {}; } catch { /* đọc lại từ đầu */ }
+    if (!(Date.now() - known.at < TASTE_AGE)) {
+      fetch('/feed/history').then((answer) => answer.text()).then((page) => {
+        const channels = channelsWatched(page);
+        localStorage.setItem(TASTE_KEY, JSON.stringify({ at: Date.now(), channels }));
+        onChange(new Set(channels));
+      }).catch(() => { /* chưa đăng nhập hoặc trang đổi cấu trúc: dùng những gì đã nhớ */ });
+    }
+    return new Set(known.channels);
+  }
+
+  // Bỏ khỏi trang chủ những video người dùng không muốn thấy: quá cũ, có chữ bị cấm, hoặc lạ so với gu.
+  // Tìm kiếm, kênh, lịch sử và các mục lọc khác trên trang chủ (ví dụ "Âm nhạc") vẫn hiện đủ.
   function hideUnwanted() {
-    const plain = (text) => text.normalize('NFC').toLowerCase();
     const words = config.hiddenWords.map(plain);
+    const favorites = new RegExp(`(?<![\\p{L}\\p{N}])(?:${config.favoriteWords.join('|')})(?![\\p{L}\\p{N}])`, 'u');
+    const age = (text) => Number(/(\d+) (?:năm trước|years? ago)$/.exec(plain(text))?.[1]);
     const isUnwanted = (card) => {
-      const title = plain(card.querySelector('h3')?.textContent || '');
-      return words.some((word) => title.includes(word))
-        || [...card.querySelectorAll('.ytContentMetadataViewModelMetadataText')].some((node) =>
-          Number(/(\d+) (?:năm trước|years? ago)$/.exec(plain(node.textContent).trim())?.[1]) >= config.hiddenYears);
+      const title = plain(card.querySelector('h3')?.textContent);
+      const details = [...card.querySelectorAll('.ytContentMetadataViewModelMetadataText')].map((node) => node.textContent);
+      if (words.some((word) => title.includes(word))) return true;
+      if (details.length && channels.has(plain(details[0].split(' và ')[0]))) return false; // kênh quen: cũ mấy cũng hiện
+      if (details.some((text) => age(text) >= config.hiddenYears)) return true;
+      // Chưa biết gu thì không ẩn. Shorts không ghi tên kênh nên không xét.
+      return !!(channels.size && title && details.length) && !favorites.test(title);
     };
     const update = () => {
       const chip = document.querySelector('ytm-chip-cloud-chip-renderer[aria-selected=true]');
@@ -273,6 +504,7 @@
         card.toggleAttribute('dp-unwanted', isHome && isUnwanted(card));
       }
     };
+    let channels = learnTaste((learned) => { channels = learned; update(); });
     let timer = 0;
     new MutationObserver(() => { timer ||= setTimeout(() => { timer = 0; update(); }, 100); })
       .observe(document, { subtree: true, childList: true, characterData: true, attributeFilter: ['aria-selected'] });
@@ -1318,6 +1550,7 @@
       });
     });
     keepPageClosed();
+    startSongsFaster();
     setUpSwipeDown(tools);
     setUpTrackReports();
   }
@@ -1362,6 +1595,135 @@
         return change.apply(this, arguments);
       };
     }
+  }
+
+  // Chọn bài thì trang tắt bài cũ, hỏi máy chủ thông tin bài mới (0,4 giây trở lên) rồi mới tải tiếng. Ở đây hỏi trước
+  // cho các bài đang thấy trên màn hình, bài vừa chạm ngón tay vào và bài kế tiếp; trang hỏi tới thì trả lời ngay.
+  function startSongsFaster() {
+    const FRESH = 60 * 60 * 1000; // đường dẫn tải nhạc hết hạn sau 6 giờ
+    const VISIBLE = 5, BUDGET = 40, BUDGET_TIME = 10 * 60 * 1000; // mỗi bài khoảng 50 KB
+    const answers = new Map(); // mã bài -> { at, stamp, host, text: Promise }
+    let spent = [];
+    let isSongLoading = false;
+
+    const app = () => document.querySelector('ytmusic-app');
+    const manager = () => app()?.networkManager || app()?.inst?.networkManager;
+
+    // Máy chủ cần biết phiên bản trình phát thì mới trả đường dẫn tải nhạc phát được. Số này nằm trong mã của trình phát,
+    // trang đã tải sẵn rồi nên chỉ đọc lại từ bộ nhớ đệm.
+    let stamp = 0;
+    async function readStamp() {
+      const source = [...document.scripts].map((script) => script.src).find((src) => /\/player\/.*\/base\.js/.test(src));
+      if (stamp || !source) return;
+      const code = await (await fetch(source, { cache: 'force-cache' })).text();
+      stamp = Number(/signatureTimestamp[:=]\s*(\d+)/.exec(code)?.[1]) || 0;
+    }
+
+    function connect(host) {
+      if (!host) return;
+      const link = el('link', { rel: 'preconnect', href: host, crossOrigin: 'anonymous' });
+      document.head.append(link);
+      setTimeout(() => link.remove(), 10000);
+    }
+
+    function askAhead(song, isTouched) {
+      const known = answers.get(song?.videoId);
+      if (known && Date.now() - known.at < FRESH) {
+        if (isTouched) connect(known.host);
+        return known.text;
+      }
+      const network = manager();
+      if (!song?.videoId || !network?.fetch || !stamp) return null;
+      const answer = { at: Date.now(), host: '' };
+      answer.text = network.fetch('/player', {
+        videoId: song.videoId,
+        playlistId: song.playlistId,
+        params: song.playerParams,
+        playbackContext: { contentPlaybackContext: { html5Preference: 'HTML5_PREF_WANTS', signatureTimestamp: stamp } },
+      }).then((data) => {
+        if (data?.playabilityStatus?.status !== 'OK') return null; // để trang tự hỏi lại và tự báo lỗi
+        const streams = data.streamingData;
+        answer.host = new URL(streams.serverAbrStreamingUrl || streams.adaptiveFormats[0].url).origin;
+        if (isTouched) connect(answer.host);
+        return JSON.stringify(data);
+      }).catch(() => null);
+      answers.set(song.videoId, answer);
+      if (answers.size > 80) answers.delete(answers.keys().next().value);
+      return answer.text;
+    }
+
+    async function readBody(request) {
+      try {
+        const copy = request.clone();
+        const isPacked = copy.headers.get('content-encoding') === 'gzip';
+        return await new Response(isPacked ? copy.body.pipeThrough(new DecompressionStream('gzip')) : copy.body).json();
+      } catch { return null; }
+    }
+
+    async function answerPlayer(request, ask) {
+      const body = await readBody(request);
+      if (!body?.cpn) return ask(); // chính là câu hỏi trước ở trên: chỉ trình phát mới gửi mã lượt phát này
+      isSongLoading = true;
+      const answer = answers.get(body?.videoId);
+      answers.delete(body?.videoId); // mỗi câu trả lời chỉ dùng cho một lần phát
+      const isUsable = answer && Date.now() - answer.at < FRESH
+        && body.playbackContext?.contentPlaybackContext?.signatureTimestamp === stamp;
+      const text = isUsable && await answer.text;
+      return text ? new Response(text, { headers: { 'content-type': 'application/json; charset=UTF-8' } }) : ask();
+    }
+
+    // Danh sách chờ về là trang dựng lại cả trăm dòng, chặn luôn việc tải tiếng. Để tiếng vào trước.
+    async function holdQueue(response) {
+      for (let waited = 0; isSongLoading && waited < 1500; waited += 50) await new Promise((done) => setTimeout(done, 50));
+      return response;
+    }
+    document.addEventListener('playing', () => { isSongLoading = false; }, true);
+
+    window.fetch = new Proxy(window.fetch, {
+      apply(fn, self, args) {
+        const ask = () => Reflect.apply(fn, self, args);
+        const name = args[0] instanceof Request && /\/youtubei\/v1\/(player|next)\?/.exec(args[0].url)?.[1];
+        if (name === 'player') return answerPlayer(args[0], ask);
+        return name === 'next' ? ask().then(holdQueue) : ask();
+      },
+    });
+
+    const ROWS = 'ytmusic-responsive-list-item-renderer, ytmusic-two-row-item-renderer, ytmusic-playlist-panel-video-renderer';
+    function songOf(row) {
+      const song = (row?.data || row?.inst?.data)?.navigationEndpoint?.watchEndpoint;
+      return song?.videoId ? song : null;
+    }
+
+    function nextSong() {
+      const queue = (app()?.inst || app())?.store?.store?.getState?.().queue;
+      const item = queue?.items?.[queue.selectedItemIndex + 1];
+      const video = item?.playlistPanelVideoRenderer || item?.playlistPanelVideoWrapperRenderer?.primaryRenderer?.playlistPanelVideoRenderer;
+      return video?.navigationEndpoint?.watchEndpoint;
+    }
+
+    async function prepare() {
+      await readStamp().catch(() => { /* chưa biết thì thôi, trang tự hỏi như thường */ });
+      if (document.querySelector('#movie_player video, #movie_player audio')?.paused === false) await askAhead(nextSong());
+      const songs = [...document.querySelectorAll(ROWS)].filter((row) => {
+        const box = row.getBoundingClientRect();
+        return box.width && box.top > 0 && box.bottom < innerHeight && box.left >= 0 && box.left < innerWidth / 2;
+      }).map(songOf).filter((song) => song && !answers.has(song.videoId)).slice(0, VISIBLE);
+      for (const song of songs) {
+        spent = spent.filter((at) => Date.now() - at < BUDGET_TIME);
+        if (spent.length >= BUDGET) return;
+        spent.push(Date.now());
+        await askAhead(song);
+      }
+    }
+    let timer = 0;
+    const prepareSoon = () => { clearTimeout(timer); timer = setTimeout(prepare, 700); };
+    for (const type of ['scroll', 'playing', 'yt-navigate-finish', 'pointerup']) document.addEventListener(type, prepareSoon, true);
+    window.addEventListener('load', prepareSoon);
+
+    window.addEventListener('pointerdown', (e) => {
+      const isNext = e.composedPath().some((node) => node.matches?.('.next-button'));
+      askAhead(isNext ? nextSong() : songOf(e.composedPath().find((node) => node.matches?.(ROWS))), true);
+    }, true);
   }
 
   // Bấm hộ một nút. Sau mỗi lần chạm, YouTube Music bỏ qua các cú bấm trong 2,5 giây (chống bấm nhầm),
@@ -1465,9 +1827,17 @@
       const images = player()?.getPlayerResponse?.()?.videoDetails?.thumbnail?.thumbnails || [];
       return images[images.length - 1]?.url || '';
     };
-    for (const type of ['loadstart', 'loadedmetadata', 'playing']) {
-      document.addEventListener(type, () => root.style.setProperty('--dp-cover', `url("${cover()}")`), true);
-    }
+    // Đặt ngay ở trình phát: đặt ở gốc trang thì cả trang phải tính lại kiểu dáng, khựng đúng lúc bài mới vào.
+    const ambient = el('div', { id: 'dp-ambient' });
+    onReady(() => document.body.append(ambient));
+    const showCover = () => {
+      const node = player();
+      const image = `url("${cover()}")`;
+      if (!node || !cover() || node.style.getPropertyValue('--dp-cover') === image) return;
+      node.style.setProperty('--dp-cover', image);
+      ambient.style.backgroundImage = image;
+    };
+    for (const type of ['loadstart', 'loadedmetadata', 'playing']) document.addEventListener(type, showCover, true);
 
     function report(always) {
       const node = player();
