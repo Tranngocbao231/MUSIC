@@ -2,10 +2,22 @@ name: Build IPA
 
 on:
   push:
+    # Chỉ đổi giao diện web hoặc tài liệu thì không cần build: app tự tải các file đó.
+    # Nhớ tăng `version` trong App/Resources/web.json để app nhận ra bản mới.
+    paths-ignore:
+      - '**/App/Resources/**'
+      - 'App/Resources/**'
+      - '**.md'
+      - 'demo/**'
+      - 'tests/**'
   workflow_dispatch:
 
+# Cần quyền ghi để tạo bản phát hành (Release) mà nút cập nhật trong app tìm tới.
 permissions:
-  contents: read
+  contents: write
+
+env:
+  APP_VERSION: 1.1.${{ github.run_number }}
 
 jobs:
   build:
@@ -40,6 +52,8 @@ jobs:
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
+            MARKETING_VERSION="$APP_VERSION" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             CODE_SIGNING_ALLOWED=NO
 
       - name: Đóng gói IPA
@@ -54,3 +68,43 @@ jobs:
           name: DuoPlay-ipa
           path: ${{ env.PROJECT_DIR }}/DuoPlay.ipa
           if-no-files-found: error
+
+      # apps.json vừa cho nút cập nhật trong app đọc, vừa là nguồn (source) cho SideStore.
+      - name: Phát hành
+        if: github.ref == 'refs/heads/main'
+        working-directory: ${{ env.PROJECT_DIR }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import datetime, json, os
+
+          repo, version = os.environ["GITHUB_REPOSITORY"], os.environ["APP_VERSION"]
+          raw = f"https://raw.githubusercontent.com/{repo}/main/App/Assets.xcassets"
+          source = {
+              "name": "DuoPlay",
+              "identifier": "com.duoplay.source",
+              "apps": [{
+                  "name": "DuoPlay",
+                  "bundleIdentifier": "com.duoplay.app",
+                  "developerName": repo.split("/")[0],
+                  "localizedDescription": "YouTube và YouTube Music trong một app.",
+                  "iconURL": f"{raw}/AppIcon.appiconset/icon.png",
+                  "versions": [{
+                      "version": version,
+                      "buildVersion": os.environ["GITHUB_RUN_NUMBER"],
+                      "date": datetime.date.today().isoformat(),
+                      "downloadURL": f"https://github.com/{repo}/releases/download/v{version}/DuoPlay.ipa",
+                      "size": os.path.getsize("DuoPlay.ipa"),
+                      "minOSVersion": "17.0",
+                  }],
+                  "appPermissions": {"entitlements": [], "privacy": {}},
+              }],
+              "news": [],
+          }
+          with open("apps.json", "w", encoding="utf-8") as file:
+              json.dump(source, file, ensure_ascii=False, indent=2)
+          PY
+          gh release create "v$APP_VERSION" DuoPlay.ipa apps.json \
+            --target "$GITHUB_SHA" --title "DuoPlay $APP_VERSION" \
+            --notes "Bấm Cài đặt → Kiểm tra cập nhật trong app để cài bản này."
