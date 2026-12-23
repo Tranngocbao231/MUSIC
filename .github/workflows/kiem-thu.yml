@@ -51,10 +51,14 @@ jobs:
       - name: Thử widget
         shell: bash
         run: |
-          TEST_RUNNER_OUT="$PWD/ket-qua" xcodebuild test-without-building \
-            -project DuoPlay.xcodeproj -scheme DuoPlay \
-            -destination "id=$DEVICE" -derivedDataPath build -collect-test-diagnostics never \
-            2>&1 | tee ket-qua/thu.txt
+          thu() {
+            TEST_RUNNER_OUT="$PWD/ket-qua" xcodebuild test-without-building \
+              -project DuoPlay.xcodeproj -scheme DuoPlay \
+              -destination "id=$DEVICE" -derivedDataPath build -collect-test-diagnostics never \
+              2>&1 | tee ket-qua/thu.txt
+          }
+          # Gặp máy chậm thì phần kiểm thử có khi bị tắt trước cả lúc bắt đầu: khi đó chạy lại một lần.
+          thu || { if grep -q "Test Case" ket-qua/thu.txt; then exit 1; fi; thu; }
 
       - name: Nhật ký
         if: always() && env.DEVICE
@@ -63,7 +67,8 @@ jobs:
             --predicate 'process BEGINSWITH "DuoPlay" AND eventMessage BEGINSWITH "[dp]"' > ket-qua/nhat-ky.txt
           # iOS xử lý nút bấm trên widget ra sao.
           xcrun simctl spawn "$DEVICE" log show --last 8m --style compact \
-            --predicate 'eventMessage CONTAINS "MusicIntent"' | tail -c 300000 > ket-qua/lenh.txt
+            --predicate 'eventMessage CONTAINS "MusicIntent" AND NOT eventMessage CONTAINS "AdaptiveMusicApp"' \
+            | tail -c 300000 > ket-qua/lenh.txt
 
       - name: App có bị văng không
         if: always()
