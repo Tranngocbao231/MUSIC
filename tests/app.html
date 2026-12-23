@@ -21,9 +21,26 @@
   // Ghi lại những gì trang gửi về YouTube thay vì gửi thật.
   fake.requests = [];
   if (role === 'browse') {
-    window.fetch = async (address) => { fake.requests.push(address); return new Response(); };
+    // Trang "Video đã xem" giả: hôm nay xem một kênh lạ, hôm 1/12 xem một kênh quen.
+    const watched = (day, name) => ({ itemSectionRenderer: { header: { title: { runs: [{ text: day }] } },
+      contents: [{ compactVideoRenderer: { shortBylineText: { runs: [{ text: name }] } } }] } });
+    const page = JSON.stringify([watched('Hôm nay', 'Kênh lạ'), watched('1 thg 12', "Kênh 'quen'")]);
+    const history = `var ytInitialData = '${page.replace(/["'\\]/g, (c) => `\\x${c.charCodeAt().toString(16)}`)}';`;
+    localStorage.removeItem('dp-taste');
+    window.fetch = async (address) => {
+      fake.requests.push(address);
+      return new Response(address === '/feed/history' ? history : '');
+    };
     XMLHttpRequest.prototype.open = (method, address) => { fake.requests.push(address); };
     navigator.sendBeacon = (address) => fake.requests.push(address) > 0;
+  }
+  if (role === 'music') {
+    // Máy chủ giả: mã trình phát có số phiên bản 123, các câu hỏi khác được ghi lại.
+    window.fetch = async (request) => {
+      const address = request.url || request;
+      fake.requests.push(address);
+      return new Response(address.endsWith('base.js') ? 'signatureTimestamp:123' : '{"from":"network"}');
+    };
   }
 </script>
 <script src="/App/Resources/duoplay.user.js"></script>
@@ -224,29 +241,56 @@
       report('api/stats/watchtime', 'el=shortspage&muted=1&cpn=B') === 3 && report('ptracking', 'cpn=B') === 3
       && report('api/stats/watchtime', 'el=detailpage&muted=0&cpn=C') === 3);
 
-    const card = (title, age) => {
+    const card = (title, age, channel = "Kênh 'quen'") => {
       const node = document.createElement('ytm-rich-item-renderer');
-      const [heading, info] = [document.createElement('h3'), document.createElement('span')];
-      info.className = 'ytContentMetadataViewModelMetadataText';
-      [heading.textContent, info.textContent] = [title, age];
-      node.append(heading, info); document.body.append(node);
+      const heading = document.createElement('h3');
+      heading.textContent = title;
+      node.append(heading, ...[channel, age].map((text) => {
+        const info = document.createElement('span');
+        info.className = 'ytContentMetadataViewModelMetadataText';
+        info.textContent = text;
+        return info;
+      }));
+      document.body.append(node);
       return node;
     };
     const chip = document.createElement('ytm-chip-cloud-chip-renderer');
     chip.className = 'all-chip-renderer'; chip.setAttribute('aria-selected', 'true');
     history.replaceState(null, '', '/');
     const cards = [card('Doraemon', '7 năm trước'), card('Conan 10 năm trước', '2 ngày trước'),
-      card('Bài cũ', '10 năm trước'), card('CHỦ TỊCH giả nghèo'.normalize('NFD'), '1 ngày trước'),
-      card('Siêu Nhân Gao', '1 ngày trước')];
+      card('RTX đời đầu', '10 năm trước', 'Kênh lạ'), card('CHỦ TỊCH giả nghèo'.normalize('NFD'), '1 ngày trước'),
+      card('Siêu Nhân Gao', '1 ngày trước'), card('Tin nóng hôm nay', '1 ngày trước', 'Kênh lạ'),
+      card('Đánh giá RTX 5060', '1 ngày trước', 'Kênh lạ'), card('Upcoming', '1 ngày trước', 'Kênh lạ'),
+      card('Bài cũ', '10 năm trước')];
     document.body.append(chip);
     const hidden = () => cards.map((node) => Number(getComputedStyle(node).display === 'none')).join('');
     await sleep(250);
-    check('Trang chủ: ẩn video quá cũ và loại không xem', hidden() === '00111');
+    check('Trang chủ: ẩn video quá cũ và loại không xem', hidden().startsWith('00111'));
+    check('Trang chủ: kênh lạ chỉ hiện khi đúng thể loại hay xem, kênh quen thì video cũ vẫn hiện',
+      hidden().endsWith('1010'));
     chip.classList.remove('all-chip-renderer'); chip.setAttribute('aria-selected', 'false');
     chip.setAttribute('aria-selected', 'true'); await sleep(250);
-    check('Đang chọn mục lọc khác: hiện đủ', hidden() === '00000');
+    check('Đang chọn mục lọc khác: hiện đủ', !hidden().includes('1'));
     history.replaceState(null, '', here);
     for (const node of [...cards, chip]) node.remove();
+
+    const styled = (html, selector) => {
+      const holder = document.createElement('div');
+      holder.innerHTML = html;
+      document.body.append(holder);
+      const { borderRadius, boxShadow, bottom, width } = getComputedStyle(holder.querySelector(selector));
+      holder.remove();
+      return { borderRadius, bottom, width, isGlass: boxShadow.includes('inset') };
+    };
+    const suggestion = styled('<yt-searchbox><div class="ytSuggestionComponentSuggestion">a</div></yt-searchbox>',
+      '.ytSuggestionComponentSuggestion');
+    check('Tìm kiếm: mỗi gợi ý là một khung kính', suggestion.isGlass && suggestion.borderRadius === '24px');
+    const video1 = styled('<ytm-rich-item-renderer class="rich-item-single-standard-column" style="display:block">a</ytm-rich-item-renderer>',
+      'ytm-rich-item-renderer');
+    check('Trang chủ: thẻ video là khung kính, không tràn màn hình',
+      video1.isGlass && parseFloat(video1.width) === innerWidth - 24);
+    const menu = styled('<div class="ytSpecBottomSheetLayoutHost" style="position:fixed">a</div>', '.ytSpecBottomSheetLayoutHost');
+    check('Bảng chọn nằm trên thanh tác vụ', menu.isGlass && menu.bottom === '88px');
   }
 
   async function testMusic() {
@@ -369,6 +413,33 @@
     player.classList.remove('ad-showing');
     __duoplayApp.next();
     check('Nút bài tiếp theo của widget', nexts === 1);
+
+    // Lấy trước thông tin bài hát.
+    const code = make('script', '', document.head);
+    code.type = 'text/plain'; code.src = '/player/thu/base.js';
+    const asked = [];
+    app.networkManager = { fetch: async (path, body) => {
+      asked.push(body);
+      return { from: 'ahead', playabilityStatus: { status: 'OK' }, streamingData: { adaptiveFormats: [{ url: 'http://localhost/a' }] } };
+    } };
+    const song = make('ytmusic-responsive-list-item-renderer', '', document.body);
+    song.style.cssText = 'position: fixed; top: 10px; left: 10px; width: 200px; height: 50px';
+    song.data = { navigationEndpoint: { watchEndpoint: { videoId: 's1' } } };
+    document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); await sleep(1000);
+    check('Hỏi trước bài đang thấy trên màn hình', asked.length === 1 && asked[0].videoId === 's1'
+      && asked[0].playbackContext.contentPlaybackContext.signatureTimestamp === 123);
+    const askPlayer = async () => (await fetch(new Request('/youtubei/v1/player?a=1', { method: 'POST', body: JSON.stringify({
+      videoId: 's1', cpn: 'X', playbackContext: { contentPlaybackContext: { signatureTimestamp: 123 } } }) }))).json();
+    const first = await askPlayer(), second = await askPlayer();
+    check('Trình phát hỏi: trả lời ngay bằng thông tin lấy trước, chỉ dùng một lần',
+      first.from === 'ahead' && second.from === 'network');
+    let isQueueBack = false;
+    fetch(new Request('/youtubei/v1/next?a=1', { method: 'POST', body: '{}' })).then(() => { isQueueBack = true; });
+    await sleep(200);
+    const wasHeld = !isQueueBack;
+    video.dispatchEvent(new Event('playing')); await sleep(120);
+    check('Danh sách chờ đợi tới khi có tiếng', wasHeld && isQueueBack);
+    song.remove();
   }
 
   async function runTests() {
