@@ -45,6 +45,16 @@
     return reached;
   }
 
+  // YouTube chuyển trang bằng sự kiện này. Trả về true nếu sự kiện tới được trang.
+  function siteNavigates(href) {
+    let reached = false;
+    const site = () => { reached = true; };
+    window.addEventListener('navigate', site);
+    window.dispatchEvent(new CustomEvent('navigate', { detail: { href } }));
+    window.removeEventListener('navigate', site);
+    return reached;
+  }
+
   async function testPlayer() {
     // Trình phát giả của YouTube: chỉ nhớ thời gian và tốc độ.
     const state = { now: 100, rate: 1 };
@@ -118,6 +128,24 @@
     check('Bấm vào kênh: mở ở trang duyệt', !channelReached && last() === `browse:${location.origin}/@kenh`);
     fake.messages.length = 0;
     check('Bấm video khác: ở lại trình phát', clickLink('/watch?v=abc') && !fake.messages.length);
+    check('Ảnh kênh không phải liên kết: cũng mở ở trang duyệt',
+      !siteNavigates('/@kenh') && last() === `browse:${location.origin}/@kenh`);
+    fake.messages.length = 0;
+    check('Trang tự sang video khác: ở lại trình phát', siteNavigates('/watch?v=abc') && !fake.messages.length);
+    const here = location.href;
+    history.pushState(null, '', '/@kenh'); await sleep(200);
+    check('Trang đã lỡ sang kênh: báo app rồi quay lại video',
+      fake.messages.includes(`browse:${location.origin}/@kenh`) && location.href === here);
+
+    const player = document.getElementById('movie_player');
+    const mutedAfter = (type) => { video.muted = true; video.dispatchEvent(new Event(type)); return video.muted; };
+    check('YouTube tắt tiếng video: tự bật lại', !mutedAfter('playing'));
+    player.classList.add('ad-showing');
+    check('Quảng cáo thì vẫn để tắt tiếng', mutedAfter('volumechange'));
+    player.classList.remove('ad-showing');
+    video.dispatchEvent(new Event('loadstart'));
+    const results = Array.from({ length: 7 }, () => mutedAfter('volumechange'));
+    check('Không giằng co mãi nếu trang cứ tắt tiếng', results.filter((muted) => !muted).length <= 5);
   }
 
   async function testBrowse() {
@@ -127,10 +155,15 @@
     fake.messages.length = 0;
     check('Bấm vào kênh: để trang tự xử lý', clickLink('/@kenh') && !fake.messages.length);
 
+    check('Trang tự chuyển sang video: chặn trước khi chuyển',
+      !siteNavigates('/watch?v=abc&t=5') && fake.messages.join() === `open:${video}`);
+    fake.messages.length = 0;
+    check('Trang tự chuyển sang kênh: để yên', siteNavigates('/@kenh') && !fake.messages.length);
+
     const here = location.href;
     fake.messages.length = 0;
     history.pushState(null, '', '/watch?v=abc&t=5'); await sleep(200);
-    check('Trang tự chuyển sang video: mở trình phát, quay lại chỗ cũ',
+    check('Trang đã lỡ sang video: mở trình phát, quay lại chỗ cũ',
       fake.messages.includes(`open:${video}`) && location.href === here);
 
     fake.messages.length = 0;
