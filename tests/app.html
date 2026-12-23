@@ -18,6 +18,13 @@
   navigator.mediaSession.setActionHandler = (action, handler) => { fake.media[action] = handler; };
   // Ngón tay giả không có thật với trình duyệt nên không giữ được con trỏ.
   Element.prototype.setPointerCapture = () => {};
+  // Ghi lại những gì trang gửi về YouTube thay vì gửi thật.
+  fake.requests = [];
+  if (role === 'browse') {
+    window.fetch = async (address) => { fake.requests.push(address); return new Response(); };
+    XMLHttpRequest.prototype.open = (method, address) => { fake.requests.push(address); };
+    navigator.sendBeacon = (address) => fake.requests.push(address) > 0;
+  }
 </script>
 <script src="/App/Resources/duoplay.user.js"></script>
 <script src="/App/Resources/app.js"></script>
@@ -203,6 +210,43 @@
     history.pushState(null, '', '/feed/subscriptions');
     check('Báo cho app mục đang mở', last() === 'section:subscriptions');
     history.back(); await sleep(200);
+
+    const report = (kind, query) => {
+      fake.requests.length = 0;
+      const address = `/${kind}?${query}`;
+      new XMLHttpRequest().open('GET', address); fetch(address); navigator.sendBeacon(address);
+      return fake.requests.filter((sent) => sent === address).length;
+    };
+    check('Trang chủ tự phát thử: không báo là đã xem',
+      !report('api/stats/playback', 'el=detailpage&muted=1&cpn=A') && !report('ptracking', 'cpn=A')
+      && !report('api/stats/watchtime', 'el=detailpage&muted=1,1&cpn=A'));
+    check('Shorts và video đã bật tiếng: vẫn tính là đã xem',
+      report('api/stats/watchtime', 'el=shortspage&muted=1&cpn=B') === 3 && report('ptracking', 'cpn=B') === 3
+      && report('api/stats/watchtime', 'el=detailpage&muted=0&cpn=C') === 3);
+
+    const card = (title, age) => {
+      const node = document.createElement('ytm-rich-item-renderer');
+      const [heading, info] = [document.createElement('h3'), document.createElement('span')];
+      info.className = 'ytContentMetadataViewModelMetadataText';
+      [heading.textContent, info.textContent] = [title, age];
+      node.append(heading, info); document.body.append(node);
+      return node;
+    };
+    const chip = document.createElement('ytm-chip-cloud-chip-renderer');
+    chip.className = 'all-chip-renderer'; chip.setAttribute('aria-selected', 'true');
+    history.replaceState(null, '', '/');
+    const cards = [card('Doraemon', '7 năm trước'), card('Conan 10 năm trước', '2 ngày trước'),
+      card('Bài cũ', '10 năm trước'), card('CHỦ TỊCH giả nghèo'.normalize('NFD'), '1 ngày trước'),
+      card('Siêu Nhân Gao', '1 ngày trước')];
+    document.body.append(chip);
+    const hidden = () => cards.map((node) => Number(getComputedStyle(node).display === 'none')).join('');
+    await sleep(250);
+    check('Trang chủ: ẩn video quá cũ và loại không xem', hidden() === '00111');
+    chip.classList.remove('all-chip-renderer'); chip.setAttribute('aria-selected', 'false');
+    chip.setAttribute('aria-selected', 'true'); await sleep(250);
+    check('Đang chọn mục lọc khác: hiện đủ', hidden() === '00000');
+    history.replaceState(null, '', here);
+    for (const node of [...cards, chip]) node.remove();
   }
 
   async function testMusic() {
