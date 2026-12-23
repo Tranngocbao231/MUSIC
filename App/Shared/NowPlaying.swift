@@ -31,8 +31,8 @@ struct NowPlaying: Codable {
     var backdrop: Data?
 }
 
-/// Đường nối từ app sang widget: app mở một cổng chỉ nghe trong máy, widget nối vào thì nhận được
-/// `NowPlaying` dạng JSON. Không nối được nghĩa là app không chạy hoặc chưa có bài nào.
+/// Đường nối giữa app và widget: app mở một cổng chỉ nghe trong máy. Widget nối vào, gửi `nowRequest` hoặc tên
+/// một `MusicCommand`, rồi nhận `NowPlaying` dạng JSON. Không nối được nghĩa là app không chạy hoặc chưa có bài.
 ///
 /// Không dùng App Group (vùng nhớ chung của iOS) vì nó cần quyền trong chữ ký, mà SideStore bản mới
 /// khi cập nhật app lại chép danh sách quyền của lần cài trước.
@@ -40,4 +40,5 @@ enum WidgetChannel {
     static let widgetKind = "DuoPlayMusic"
     static let host = NWEndpoint.Host.ipv4(.loopback)
     static let port: NWEndpoint.Port = 47823
+    static let nowRequest = "now"
 }
