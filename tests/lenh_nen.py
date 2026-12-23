@@ -1,6 +1,6 @@
 """Gửi lệnh vào cổng mà widget dùng, lúc app nằm nền trên máy giả lập (xem .github/workflows/kiem-thu.yml).
 
-Dùng: DEVICE=<mã máy> lenh_nen.py lenh | avplayer | doi-chung
+Dùng: DEVICE=<mã máy> lenh_nen.py lenh | doi-chung
   lenh       từng nút của widget, rồi tạm dừng lâu ở nền và bấm phát lại
   doi-chung  cũng tạm dừng lâu nhưng tắt phần giữ app, để biết máy giả lập có cho app ngủ như iPhone thật không
 """
@@ -51,7 +51,7 @@ def expect(name, wanted, seconds=20):
 
 def open_in_background(*options):
     simctl("launch", APP, "--demo", *options)
-    expect("mở app", (FIRST, True), 90)
+    expect("mở app", (FIRST, True), 240)  # máy của GitHub có lúc mất gần hai phút mới vẽ xong màn hình đầu
     simctl("launch", "com.apple.Preferences")
     time.sleep(5)
     expect("app nằm nền", (FIRST, True))
@@ -80,7 +80,7 @@ def main(part):
         open_in_background("--khong-giu-app")
         print("KẾT QUẢ đối chứng: app", "vẫn thức" if plays_after_long_pause() else "đã ngủ", flush=True)
         return
-    open_in_background(*(["--avplayer"] if part == "avplayer" else []))
+    open_in_background()
     for name, word, wanted in [("Dừng", "toggle", (FIRST, False)), ("Phát", "toggle", (FIRST, True)),
                                ("Bài tiếp theo", "next", (SECOND, True)), ("Bài trước", "previous", (FIRST, True))]:
         print("trả lời ngay:", ask(word), flush=True)

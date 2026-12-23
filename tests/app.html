@@ -13,6 +13,9 @@
   for (const [name, value] of [['width', 390], ['height', 844]]) {
     Object.defineProperty(screen, name, { configurable: true, get: () => value });
   }
+  // Nhớ các lệnh mà trang đăng ký cho màn hình khoá.
+  fake.media = {};
+  navigator.mediaSession.setActionHandler = (action, handler) => { fake.media[action] = handler; };
   // Ngón tay giả không có thật với trình duyệt nên không giữ được con trỏ.
   Element.prototype.setPointerCapture = () => {};
 </script>
@@ -116,8 +119,38 @@
     pointer(bar, 'pointermove', track.left + track.width * 0.5, track.top + 5);
     const before = state.now;
     pointer(bar, 'pointerup', track.left + track.width * 0.5, track.top + 5);
-    check('Thanh tua: chỉ nhảy khi thả tay, có báo cho app',
-      before === 110 && Math.abs(state.now - 300) < 2 && fake.messages.join().startsWith('scrub:on,scrub:off'));
+    check('Kéo thanh tua từ bất kỳ chỗ nào: tính từ chỗ đang xem, chỉ nhảy khi thả tay',
+      before === 110 && Math.abs(state.now - 260) < 2 && fake.messages.join().startsWith('scrub:on,scrub:off'));
+    pointer(bar, 'pointerdown', track.left + track.width * 0.5, track.top + 5);
+    pointer(bar, 'pointerup', track.left + track.width * 0.5, track.top + 5);
+    check('Chạm một cái trên thanh tua: nhảy tới chỗ đó', Math.abs(state.now - 300) < 2);
+
+    const drag = (dx, dy) => {
+      const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+      pointer(touch, 'pointerdown', x, y);
+      for (const part of [0.3, 0.6, 1]) pointer(touch, 'pointermove', x + dx * part, y + dy * part);
+      pointer(touch, 'pointerup', x + dx, y + dy);
+    };
+    drag(box.width / 4, 0);
+    check('Kéo ngang trên hình: tua 30 giây', Math.abs(state.now - 330) < 1);
+    drag(-box.width / 4, 0);
+    check('Kéo ngược lại: lùi 30 giây', Math.abs(state.now - 300) < 1);
+    __duoplayApp.setOptions({ dragSeek: false });
+    drag(box.width / 4, 0);
+    check('Tắt trong Cài đặt: kéo ngang không tua', Math.abs(state.now - 300) < 1);
+    __duoplayApp.setOptions({ dragSeek: true });
+    fake.messages.length = 0;
+    drag(0, 60);
+    check('Cầm dọc, kéo xuống: để app thu nhỏ, không tua, không chỉnh âm lượng',
+      Math.abs(state.now - 300) < 1 && !fake.messages.length);
+
+    navigator.mediaSession.setActionHandler('seekforward', () => {});
+    navigator.mediaSession.setActionHandler('nexttrack', null);
+    check('Màn hình khoá: có bài trước, bài sau thay cho tua 10 giây',
+      fake.media.previoustrack && fake.media.nexttrack && fake.media.play && fake.media.pause
+      && !fake.media.seekforward && !fake.media.seekbackward);
+    fake.media.seekto({ seekTime: 100 });
+    check('Màn hình khoá: kéo thanh thời gian vẫn tua được', state.now === 100);
 
     __duoplayApp.setMini(true); await tap(0.5); await sleep(30);
     check('Khi thu nhỏ: không hiện nút của trang', !isShown());
@@ -243,6 +276,28 @@
     check('Vuốt ngang, vuốt lên, kéo thanh tua: để trang tự xử lý',
       isOpen() && ![sideways, upwards, scrub].some((result) => result.blocked || result.shift));
 
+    // Chọn bài: trang thật đổi địa chỉ, gửi hai lệnh mở trang bài đang phát, rồi mới phát.
+    const app = make('ytmusic-app', '', document.body);
+    const actions = [];
+    app.inst = { store: { store: { dispatch: (action) => { actions.push(action); return action; } } } };
+    const row = make('div', '', app);
+    const address = location.href;
+    const choose = (node) => {
+      node.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+      actions.length = 0;
+      history.pushState(null, '', '/watch?v=abc&list=L1');
+      app.inst.store.store.dispatch({ type: 'SET_PLAYER_UI_STATE', payload: 'PLAYER_PAGE_OPEN' });
+      app.inst.store.store.dispatch({ type: 'SET_PLAYER_PAGE_INFO', payload: { open: true } });
+      app.inst.store.store.dispatch({ type: 'SET_PLAYER_STATE', payload: 1 });
+      return actions.map((action) => `${action.type}=${action.payload?.open ?? action.payload}`).join();
+    };
+    setOpen(false);
+    check('Chọn bài: chỉ đổi bài, trang bài đang phát không mở lên',
+      choose(row) === 'SET_PLAYER_UI_STATE=PLAYER_BAR_ONLY,SET_PLAYER_STATE=1' && location.href === address);
+    check('Chạm vào thanh đang phát: trang bài mở như thường',
+      choose(bar).includes('SET_PLAYER_PAGE_INFO=true') && location.pathname === '/watch');
+    history.replaceState(null, '', address);
+
     // Trình phát giả của YouTube.
     const player = document.getElementById('movie_player');
     const video = player.querySelector('video');
@@ -258,7 +313,8 @@
     video.dispatchEvent(new Event('playing'));
     const track = tracks()[0] || {};
     check('Báo tên bài, ca sĩ và ảnh bìa lớn nhất', track.id === 'abc' && track.title === 'Bài: "hát"'
-      && track.artist === 'Ca sĩ' && track.image === 'to' && track.isPlaying === true);
+      && track.artist === 'Ca sĩ' && track.image === 'to' && track.isPlaying === true
+      && track.list === 'L1');
     video.dispatchEvent(new Event('playing'));
     check('Không báo lại khi không có gì đổi', tracks().length === 1);
     paused = true; video.dispatchEvent(new Event('pause'));
