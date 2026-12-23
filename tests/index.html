@@ -108,9 +108,20 @@
     await sleep(100);
     check('Báo cho app khi bắt đầu phát', fake.messages.includes('playing'));
 
-    setHidden(true); cleanPause.call(video); await sleep(400);
-    check('iOS dừng khi vào nền: tự phát lại', !video.paused);
-    setHidden(false);
+    // Trang bị ẩn thì hẹn giờ có thể trễ tới 1 giây, nên phải phát lại ngay trong sự kiện dừng.
+    const realTimeout = window.setTimeout;
+    setHidden(true); window.setTimeout = () => 0;
+    const stopped = new Promise((r) => video.addEventListener('pause', r, { once: true }));
+    cleanPause.call(video); await stopped;
+    check('iOS dừng khi vào nền: phát lại ngay, không chờ hẹn giờ', !video.paused);
+    window.setTimeout = realTimeout;
+    await sleep(200); setHidden(false);
+
+    cleanPause.call(video); await sleep(200);
+    check('iOS dừng ngay sau khi quay lại app: tự phát lại', !video.paused);
+    await sleep(1500); cleanPause.call(video); await sleep(200);
+    check('Dừng khi đang ở trong app: vẫn dừng', video.paused);
+    await video.play();
 
     cleanPause.call(video); await sleep(20); setHidden(true); await sleep(300);
     check('iOS dừng ngay trước khi ẩn: tự phát lại', !video.paused);

@@ -5,7 +5,7 @@
 <style>body { font: 16px system-ui; margin: 24px } .fail { color: #c00 } .pass { color: #080 }
   #player-container-id { position: relative; width: 390px; height: 220px; background: #333 }</style>
 <script>
-  // Giả lập phần app iOS và một chiếc iPhone. Mỗi lần mở chỉ thử được một vai: ?role=player hoặc ?role=browse
+  // Giả lập phần app iOS và một chiếc iPhone. Mỗi lần mở chỉ thử được một vai: ?role=player, browse hoặc music
   const role = new URLSearchParams(location.search).get('role') || 'player';
   window.fake = { messages: [] };
   window.webkit = { messageHandlers: { duoplay: { postMessage: (m) => fake.messages.push(m) } } };
@@ -19,7 +19,7 @@
 <script src="/App/Resources/duoplay.user.js"></script>
 <script src="/App/Resources/app.js"></script>
 <h1>Kiểm thử app.js</h1>
-<p><a href="?role=player">Trình phát</a> · <a href="?role=browse">Trang duyệt</a></p>
+<p><a href="?role=player">Trình phát</a> · <a href="?role=browse">Trang duyệt</a> · <a href="?role=music">Nhạc</a></p>
 <div id="player-container-id"><div id="movie_player"><video playsinline></video></div></div>
 <ol id="out"></ol>
 <script>
@@ -139,6 +139,105 @@
     history.back(); await sleep(200);
   }
 
+  async function testMusic() {
+    // Trang giả của YouTube Music: trang bài đang phát, nút thu nhỏ và thanh phát.
+    const make = (tag, id, parent) => {
+      const node = document.createElement(tag);
+      if (id) node.id = id;
+      parent.append(node);
+      return node;
+    };
+    const layout = make('ytmusic-app-layout', 'layout', document.body);
+    const page = make('ytmusic-player-page', 'player-page', layout);
+    const art = make('div', 'art', page);
+    const progress = make('div', '', page);
+    progress.className = 'progress-bar-container';
+    const collapse = make('button', '', make('div', 'collapse-button', page));
+    const bar = make('ytmusic-player-bar', '', document.body);
+    const nextButton = document.createElement('button');
+    const nextHolder = make('div', '', bar);
+    nextHolder.className = 'next-button';
+    nextHolder.append(nextButton);
+    const setOpen = (open) => {
+      layout.toggleAttribute('player-page-open', open);
+      page.toggleAttribute('player-page-open', open);
+      page.style.visibility = open ? 'visible' : 'hidden';
+    };
+    let nexts = 0;
+    collapse.addEventListener('click', () => setOpen(false));
+    nextButton.addEventListener('click', () => nexts++);
+    // Giống trang thật: vừa chạm xong thì mọi cú bấm "từ màn hình cảm ứng" đều bị bỏ.
+    document.addEventListener('click', (e) => {
+      if (e.sourceCapabilities && !e.sourceCapabilities.firesTouchEvents) return;
+      if (!e.sourceCapabilities && e.isTrusted) return;
+      e.stopPropagation(); e.preventDefault();
+    }, true);
+
+    const finger = (type, node, x, y) => {
+      const point = new Touch({ identifier: 1, target: node, clientX: x, clientY: y });
+      const event = new TouchEvent(type, { bubbles: true, cancelable: true, composed: true,
+        touches: type === 'touchend' ? [] : [point], changedTouches: [point] });
+      node.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const drag = async (node, [fromX, fromY], [toX, toY], hold = 0) => {
+      finger('touchstart', node, fromX, fromY);
+      let blocked = false;
+      for (let i = 1; i <= 8; i++) {
+        await sleep(16);
+        blocked = finger('touchmove', node, fromX + (toX - fromX) * i / 8, fromY + (toY - fromY) * i / 8);
+      }
+      await sleep(hold);
+      const shift = page.style.transform;
+      finger('touchend', node, toX, toY);
+      return { blocked, shift };
+    };
+    const isOpen = () => page.hasAttribute('player-page-open');
+
+    setOpen(true);
+    const short = await drag(art, [200, 250], [200, 330], 150); await sleep(400);
+    check('Kéo một đoạn ngắn: trang đi theo ngón tay rồi về chỗ cũ',
+      short.shift === 'translateY(72px)' && isOpen() && !page.style.transform);
+    await drag(art, [200, 250], [200, 250 + innerHeight * 0.5], 150); await sleep(700);
+    check('Kéo xa: thu nhỏ, dù vừa chạm màn hình', !isOpen() && !page.style.transform && !layout.className);
+    setOpen(true);
+    await drag(art, [200, 250], [200, 370]); await sleep(700);
+    check('Vuốt nhanh: thu nhỏ', !isOpen());
+    setOpen(true);
+    const sideways = await drag(art, [100, 250], [300, 270]);
+    const upwards = await drag(art, [200, 350], [200, 150]);
+    const scrub = await drag(progress, [200, 250], [200, 500]);
+    check('Vuốt ngang, vuốt lên, kéo thanh tua: để trang tự xử lý',
+      isOpen() && ![sideways, upwards, scrub].some((result) => result.blocked || result.shift));
+
+    // Trình phát giả của YouTube.
+    const player = document.getElementById('movie_player');
+    const video = player.querySelector('video');
+    let paused = false;
+    Object.defineProperty(video, 'paused', { configurable: true, get: () => paused });
+    Object.assign(player, {
+      getVideoData: () => ({ video_id: 'abc', title: 'Bài: "hát"', author: 'Ca sĩ - Topic' }),
+      getPlayerResponse: () => ({ videoDetails: { thumbnail: { thumbnails: [{ url: 'nho' }, { url: 'to' }] } } }),
+    });
+    const tracks = () => fake.messages.filter((m) => m.startsWith('track:')).map((m) => JSON.parse(m.slice(6)));
+    check('Trang vừa nạp: báo app chưa có bài nào', tracks()[0] === null);
+    fake.messages.length = 0;
+    video.dispatchEvent(new Event('playing'));
+    const track = tracks()[0] || {};
+    check('Báo tên bài, ca sĩ và ảnh bìa lớn nhất', track.id === 'abc' && track.title === 'Bài: "hát"'
+      && track.artist === 'Ca sĩ' && track.image === 'to' && track.isPlaying === true);
+    video.dispatchEvent(new Event('playing'));
+    check('Không báo lại khi không có gì đổi', tracks().length === 1);
+    paused = true; video.dispatchEvent(new Event('pause'));
+    check('Báo khi dừng', tracks().at(-1).isPlaying === false);
+    fake.messages.length = 0;
+    player.classList.add('ad-showing'); paused = false; video.dispatchEvent(new Event('playing'));
+    check('Không báo tên quảng cáo', !tracks().length);
+    player.classList.remove('ad-showing');
+    __duoplayApp.next();
+    check('Nút bài tiếp theo của widget', nexts === 1);
+  }
+
   async function runTests() {
     document.getElementById('out').replaceChildren();
     const style = getComputedStyle(document.documentElement);
@@ -149,7 +248,7 @@
       style.getPropertyValue('--dp-top') === '0px' && style.getPropertyValue('--dp-left') === '47px');
     __duoplayApp.setInsets({ top: 47, left: 0 });
 
-    await (role === 'browse' ? testBrowse() : testPlayer());
+    await ({ browse: testBrowse, music: testMusic, player: testPlayer })[role]();
 
     const failed = document.querySelectorAll('.fail').length;
     const total = document.querySelectorAll('#out li').length;
