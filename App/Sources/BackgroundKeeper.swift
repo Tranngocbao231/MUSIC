@@ -9,7 +9,7 @@ final class BackgroundKeeper {
     /// Đã dừng quá `WidgetChannel.longestPause` mà không ai bấm phát.
     var onExpire: (() -> Void)?
 
-    private var player: AVAudioPlayer?
+    private let silence = SilentPlayer()
     private var expiry: Task<Void, Never>?
     private var isOn = false
 
@@ -19,12 +19,12 @@ final class BackgroundKeeper {
         center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
             let type = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
             guard type == AVAudioSession.InterruptionType.ended.rawValue else { return }
-            Task { @MainActor [weak self] in self?.play() }
+            Task { @MainActor [weak self] in self?.resume() }
         }
         center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor [weak self] in
-                self?.player = nil
-                self?.play()
+                self?.silence.reset()
+                self?.resume()
             }
         }
     }
@@ -32,7 +32,7 @@ final class BackgroundKeeper {
     /// Gọi lại nhiều lần cũng được: chưa phát thì phát. Chỉ tính giờ khi nhạc đang dừng.
     func hold(isMusicPlaying: Bool) {
         isOn = true
-        play()
+        silence.play()
         expiry?.cancel()
         expiry = nil
         guard !isMusicPlaying else { return }
@@ -48,28 +48,78 @@ final class BackgroundKeeper {
         isOn = false
         expiry?.cancel()
         expiry = nil
-        player?.stop()
+        silence.stop()
     }
 
-    private func play() {
-        guard isOn, player?.isPlaying != true else { return }
-        do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playback, mode: .default, options: .mixWithOthers)
-            try session.setActive(true)
-            if player == nil {
-                player = try AVAudioPlayer(data: Self.silence, fileTypeHint: AVFileType.wav.rawValue)
-                player?.numberOfLoops = -1
+    private func resume() {
+        if isOn { silence.play() }
+    }
+}
+
+/// Lệnh âm thanh của iOS có lúc rất lâu mới trả về, nên chạy ở hàng đợi riêng để app không bị đứng.
+private final class SilentPlayer: @unchecked Sendable {
+    private let queue = DispatchQueue(label: "com.duoplay.silence")
+    /// Chỉ được đụng tới trên `queue`.
+    private var player: AVAudioPlayer?
+    @MainActor private var queuePlayer: AVQueuePlayer?
+    @MainActor private var looper: AVPlayerLooper?
+    private let usesQueuePlayer = CommandLine.arguments.contains("--avplayer")
+
+    func play() {
+        queue.async { [self] in
+            guard player?.isPlaying != true else { return }
+            log("bắt đầu")
+            do {
+                let session = AVAudioSession.sharedInstance()
+                try session.setCategory(.playback, mode: .default, options: .mixWithOthers)
+                log("đặt loại xong")
+                try session.setActive(true)
+                log("bật phiên xong")
+                if usesQueuePlayer {
+                    let file = FileManager.default.temporaryDirectory.appending(path: "im-lang.wav")
+                    try Self.silence.write(to: file)
+                    Task { @MainActor [self] in playInQueue(file) }
+                } else {
+                    if player == nil {
+                        player = try AVAudioPlayer(data: Self.silence, fileTypeHint: AVFileType.wav.rawValue)
+                        player?.numberOfLoops = -1
+                    }
+                    log("AVAudioPlayer phát: \(player?.play() == true)")
+                }
+            } catch {
+                log("lỗi \(error)")
             }
-            let isPlaying = player?.play() == true
-            #if DEBUG
-            NSLog("[dp] giu-app phát im lặng: %@", isPlaying ? "được" : "không được")
-            #endif
-        } catch {
-            #if DEBUG
-            NSLog("[dp] giu-app lỗi %@", "\(error)")
-            #endif
         }
+    }
+
+    @MainActor
+    private func playInQueue(_ file: URL) {
+        if queuePlayer == nil {
+            let new = AVQueuePlayer()
+            looper = AVPlayerLooper(player: new, templateItem: AVPlayerItem(url: file))
+            queuePlayer = new
+        }
+        queuePlayer?.play()
+        log("AVPlayer rate \(queuePlayer?.rate ?? -1)")
+    }
+
+    @MainActor
+    func stop() {
+        queue.async { [self] in player?.stop() }
+        queuePlayer?.pause()
+    }
+
+    @MainActor
+    func reset() {
+        queue.async { [self] in player = nil }
+        looper = nil
+        queuePlayer = nil
+    }
+
+    private func log(_ text: String) {
+        #if DEBUG
+        NSLog("[dp] giu-app %@", text)
+        #endif
     }
 
     /// File WAV 10 giây im lặng: 8000 mẫu mỗi giây, 1 kênh, 16 bit.
