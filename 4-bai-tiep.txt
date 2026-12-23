@@ -1,0 +1,173 @@
+Attributes: Application, 0x107e8b6b0, pid: 2197, label: ' '
+Element subtree:
+ →Application, 0x107e8b6b0, pid: 2197, label: ' '
+    Window, 0x107e8bef0, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x107e8a630, {{0.0, 0.0}, {390.0, 844.0}}
+        Other, 0x107e86e70, {{0.0, 0.0}, {390.0, 844.0}}
+          Other, 0x107e6eda0, {{0.0, 0.0}, {390.0, 100.0}}
+        Other, 0x107e93700, {{0.0, 0.0}, {390.0, 844.0}}, identifier: 'Home screen icons'
+          Other, 0x107e4a6d0, {{0.0, 0.0}, {390.0, 844.0}}
+            Other, 0x107e53f80, {{0.0, 0.0}, {390.0, 844.0}}
+              Other, 0x107e58f20, {{390.0, 0.0}, {390.0, 844.0}}
+                Other, 0x107e45dc0, {{390.0, 0.0}, {390.0, 844.0}}
+                  Other, 0x107e531c0, {{390.0, 0.0}, {390.0, 844.0}}
+                    Other, 0x107e55090, {{390.0, 0.0}, {390.0, 139.0}}, identifier: 'dewey-search-bar'
+                      SearchField, 0x107e49560, {{416.0, 67.0}, {338.0, 48.0}}, identifier: 'dewey-search-field', placeholderValue: 'App Library'
+                        Image, 0x107e57a80, {{517.3, 80.0}, {22.0, 22.0}}, identifier: 'magnifyingglass', label: 'Search'
+                    Other, 0x107e42300, {{390.0, 0.0}, {390.0, 844.0}}
+                      Other, 0x107e48e80, {{390.0, 0.0}, {390.0, 844.0}}
+                        Other, 0x107e41bf0, {{390.0, 0.0}, {390.0, 844.0}}, identifier: 'dewey-pod-view'
+                          Other, 0x107e45a60, {{390.0, 0.0}, {390.0, 844.0}}, identifier: 'dewey-pod-expanded'
+                  Other, 0x107e46120, {{390.0, 0.0}, {390.0, 844.0}}
+              Icon, 0x107e4b7f0, {{0.0, 0.0}, {0.0, 0.0}}
+                Icon, 0x107e4b120, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Maps', label: 'Maps'
+                Icon, 0x107e48430, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Calendar', label: 'Calendar'
+                Icon, 0x107e479a0, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Calendar', label: 'Calendar', value: Wednesday, Decembe...
+                Icon, 0x107e4d430, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Photos', label: 'Photos'
+                Icon, 0x107e4f720, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Reminders', label: 'Reminders'
+                Icon, 0x107e512c0, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'News', label: 'News'
+                Icon, 0x107e4b490, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Maps', label: 'Maps'
+                Icon, 0x107e4cd60, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Health', label: 'Health'
+                Icon, 0x107e464b0, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Wallet', label: 'Wallet'
+                Icon, 0x107e4ed00, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Settings', label: 'Settings'
+              Icon, 0x107e4fe10, {{0.0, 0.0}, {0.0, 0.0}}
+                Icon, 0x107e4f060, {{24.0, 65.0}, {342.0, 184.7}}, identifier: 'DuoPlay', label: 'DuoPlay', value: Widget
+                  Other, 0x107e55ec0, {{26.0, 67.0}, {338.0, 172.0}}
+                    Other, 0x107e4e2f0, {{26.0, 67.0}, {338.0, 158.0}}
+                      Other, 0x107e59970, {{26.0, 67.0}, {338.0, 158.0}}
+                        ScrollView, 0x107e519e0, {{26.0, 67.0}, {338.0, 158.0}}
+                          Other, 0x107e5a3c0, {{26.0, 67.0}, {338.0, 158.0}}
+                            Other, 0x107e5a710, {{26.0, 67.0}, {338.0, 158.0}}
+                              Other, 0x107e59cc0, {{26.0, 67.0}, {338.0, 158.0}}
+                                Other, 0x107e5a050, {{26.0, 67.0}, {338.0, 158.0}}
+                                  Other, 0x107e565d0, {{26.0, 67.0}, {338.0, 158.0}}
+                                    Other, 0x107e56250, {{26.0, 67.0}, {338.0, 158.0}}
+                                      Other, 0x107e55b40, {{26.0, 67.0}, {338.0, 158.0}}
+                                        Other, 0x107e542f0, {{26.0, 67.0}, {338.0, 158.0}}, label: 'DuoPlay'
+                                          Other, 0x107e53530, {{26.0, 67.0}, {338.0, 158.0}}
+                                            Other, 0x107e47d30, {{26.0, 67.0}, {338.0, 158.0}}
+                                              Other, 0x107e54650, {{26.0, 67.0}, {338.0, 158.0}}
+                                                Other, 0x107e56960, {{26.0, 67.0}, {338.0, 158.0}}
+                                                  Image, 0x107e5aaa0, {{0.0, -90.0}, {338.0, 338.0}}
+                                                  Image, 0x107e5ae10, {{40.0, 81.0}, {130.0, 130.0}}
+                                                  StaticText, 0x107e57e10, {{184.0, 81.0}, {86.7, 19.3}}, label: 'Bài thử số 1'
+                                                  StaticText, 0x107e59290, {{184.0, 101.3}, {45.0, 17.0}}, label: 'Ca sĩ A'
+                                                  ActivityIndicator, 0x107e52ad0, {{184.0, 136.7}, {166.0, 7.0}}
+                                                  Button, 0x107e538a0, {{184.0, 165.0}, {55.3, 46.0}}, label: 'Bài trước'
+                                                    Image, 0x107e557b0, {{184.0, 165.0}, {55.3, 46.0}}, label: 'Bài trước'
+                                                  Button, 0x107e53c10, {{239.3, 165.0}, {55.3, 46.0}}, label: 'Dừng'
+                                                    Image, 0x107e41f80, {{239.3, 165.0}, {55.3, 46.0}}, label: 'Dừng'
+                                                  Button, 0x107e46f40, {{294.7, 165.0}, {55.3, 46.0}}, label: 'Bài tiếp theo'
+                                                    Image, 0x107e456f0, {{294.7, 165.0}, {55.3, 46.0}}, label: 'Bài tiếp theo'
+                                          Other, 0x107e47610, {{26.0, 67.0}, {338.0, 158.0}}, label: 'DuoPlay'
+                          Other, 0x107e58b90, {{26.0, 192.0}, {338.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                            Other, 0x107e52410, {{29.0, 219.0}, {329.0, 3.0}}
+                          Other, 0x107e520c0, {{26.0, 192.0}, {338.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                            Other, 0x107e46bb0, {{29.0, 219.0}, {329.0, 3.0}}
+                    Other, 0x107e48b10, {{163.0, 228.0}, {63.7, 19.7}}, identifier: 'label-view'
+                      Other, 0x10a1586f0, {{151.0, 216.0}, {87.7, 43.7}}
+                        Image, 0x10a15b020, {{151.0, 216.0}, {87.7, 43.7}}
+                      Other, 0x10a15a680, {{163.0, 228.0}, {63.7, 19.7}}
+                        Image, 0x10a15c000, {{163.0, 228.0}, {63.7, 19.7}}
+                Icon, 0x10a169000, {{28.0, 261.0}, {64.0, 86.7}}, identifier: 'Fitness', label: 'Fitness'
+                  Other, 0x10a18e4f0, {{30.0, 263.0}, {60.0, 74.0}}
+                    Other, 0x10a1b9540, {{30.0, 263.0}, {60.0, 60.0}}
+                    Other, 0x10a15b7c0, {{31.0, 326.0}, {57.7, 19.7}}, identifier: 'label-view'
+                      Other, 0x10a15bbe0, {{19.0, 314.0}, {81.7, 43.7}}
+                        Image, 0x10a166030, {{19.0, 314.0}, {81.7, 43.7}}
+                      Other, 0x10a168be0, {{31.0, 326.0}, {57.7, 19.7}}
+                        Image, 0x10a166450, {{31.0, 326.0}, {57.7, 19.7}}
+                Icon, 0x10a166c90, {{118.0, 261.0}, {64.0, 86.7}}, identifier: 'Watch', label: 'Watch'
+                  Other, 0x10a166870, {{120.0, 263.0}, {60.0, 74.0}}
+                    Other, 0x10a18a580, {{120.0, 263.0}, {60.0, 60.0}}
+                    Other, 0x10a18a6a0, {{123.3, 326.0}, {52.7, 19.7}}, identifier: 'label-view'
+                      Other, 0x10a1b0460, {{111.3, 314.0}, {76.7, 43.7}}
+                        Image, 0x10a1b0580, {{111.3, 314.0}, {76.7, 43.7}}
+                      Other, 0x10a1b06a0, {{123.3, 326.0}, {52.7, 19.7}}
+                        Image, 0x10a1b07c0, {{123.3, 326.0}, {52.7, 19.7}}
+                Icon, 0x10a1b08e0, {{203.7, 261.0}, {72.3, 86.7}}, identifier: 'Contacts', label: 'Contacts'
+                  Other, 0x10a1b0a00, {{210.0, 263.0}, {60.0, 74.0}}
+                    Other, 0x10a1b0b20, {{210.0, 263.0}, {60.0, 60.0}}
+                    Other, 0x10a1b0c40, {{205.7, 326.0}, {68.3, 19.7}}, identifier: 'label-view'
+                      Other, 0x10a1b0d60, {{193.7, 314.0}, {92.3, 43.7}}
+                        Image, 0x10a1b0e80, {{193.7, 314.0}, {92.3, 43.7}}
+                      Other, 0x10a1b0fa0, {{205.7, 326.0}, {68.3, 19.7}}
+                        Image, 0x10a1b10c0, {{205.7, 326.0}, {68.3, 19.7}}
+                Icon, 0x10a1b11e0, {{298.0, 261.0}, {64.0, 86.7}}, identifier: 'Files', label: 'Files'
+                  Other, 0x10a1b9960, {{300.0, 263.0}, {60.0, 74.0}}
+                    Other, 0x10a1b9a80, {{300.0, 263.0}, {60.0, 60.0}}
+                    Other, 0x10a1b9ba0, {{308.3, 326.0}, {42.7, 19.7}}, identifier: 'label-view'
+                      Other, 0x10a1b9cc0, {{296.3, 314.0}, {66.7, 43.7}}
+                        Image, 0x10a1b9de0, {{296.3, 314.0}, {66.7, 43.7}}
+                      Other, 0x10a1b9f00, {{308.3, 326.0}, {42.7, 19.7}}
+                        Image, 0x10a1ba020, {{308.3, 326.0}, {42.7, 19.7}}
+                Icon, 0x10a1ba140, {{27.7, 359.0}, {64.3, 86.7}}, identifier: 'Utilities', label: 'Utilities folder', value: 2 apps
+                  Icon, 0x10a1ba260, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Shortcuts', label: 'Shortcuts'
+                  Icon, 0x10a1ba380, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'Passwords', label: 'Passwords'
+                Icon, 0x10a1ba4a0, {{99.7, 359.0}, {100.0, 86.7}}, identifier: 'DuoPlayTests-Runner', label: 'DuoPlayTests-Runner'
+                  Other, 0x10a1ba5c0, {{120.0, 361.0}, {60.0, 74.0}}
+                    Other, 0x10a1875c0, {{120.0, 361.0}, {60.0, 60.0}}
+                    Other, 0x10a1876e0, {{101.7, 424.0}, {96.0, 19.7}}, identifier: 'label-view'
+                      Other, 0x10a187800, {{89.7, 412.0}, {120.0, 43.7}}
+                        Image, 0x10a187920, {{89.7, 412.0}, {120.0, 43.7}}
+                      Other, 0x10a187a40, {{101.7, 424.0}, {96.0, 19.7}}
+                        Image, 0x10a187b60, {{101.7, 424.0}, {96.0, 19.7}}
+              Other, 0x10a187c80, {{156.0, 688.0}, {78.0, 30.0}}, identifier: 'spotlight-pill', label: 'Search', value: Page 2 of 2
+                PageIndicator, 0x10a187da0, {{156.0, 688.0}, {78.0, 35.0}}, identifier: 'Page control', value: Page 2 of 2
+                Other, 0x10a187ec0, {{156.0, 688.0}, {78.0, 30.0}}, identifier: 'spotlight-pill'
+                  Other, 0x10a187fe0, {{156.0, 688.0}, {78.0, 30.0}}
+                    Image, 0x10a188100, {{167.7, 697.3}, {11.3, 10.7}}, identifier: 'magnifyingglass', label: 'Search'
+                    StaticText, 0x10a188220, {{182.0, 695.7}, {40.3, 14.3}}, label: 'Search'
+              Other, 0x10a188340, {{0.0, 736.0}, {390.0, 108.0}}
+                Other, 0x10a1ae360, {{0.0, 736.0}, {390.0, 96.0}}, label: 'Dock'
+                  Icon, 0x10a1ae480, {{118.0, 752.0}, {64.0, 64.0}}, identifier: 'Safari', label: 'Safari'
+                    Other, 0x10a1ae5a0, {{120.0, 754.0}, {60.0, 60.0}}
+                      Other, 0x10a1ae6c0, {{120.0, 754.0}, {60.0, 60.0}}
+                  Icon, 0x10a1ae7e0, {{208.0, 752.0}, {64.0, 64.0}}, identifier: 'Messages', label: 'Messages'
+                    Other, 0x10a1ae900, {{210.0, 754.0}, {60.0, 60.0}}
+                      Other, 0x10a1aea20, {{210.0, 754.0}, {60.0, 60.0}}
+                Other, 0x10a1aeb40, {{12.0, 736.0}, {366.0, 96.0}}
+        Other, 0x10a1aec60, {{0.0, 0.0}, {390.0, 844.0}}
+    Window, 0x10a1aed80, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x10a1aeea0, {{0.0, 0.0}, {390.0, 844.0}}
+    Window (Main), 0x10a1aefc0, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x10a1af0e0, {{0.0, 0.0}, {390.0, 844.0}}
+        Other, 0x10a1af200, {{0.0, 0.0}, {390.0, 844.0}}
+          Other, 0x10a1af320, {{0.0, 0.0}, {390.0, 844.0}}
+            Other, 0x10a1af440, {{0.0, 0.0}, {390.0, 844.0}}
+              Other, 0x10a1af560, {{0.0, 0.0}, {390.0, 844.0}}
+              Other, 0x10a1af680, {{0.0, 0.0}, {390.0, 844.0}}
+              Other, 0x10a1af7a0, {{0.0, 0.0}, {390.0, 844.0}}
+              Other, 0x10a1af8c0, {{0.0, 0.0}, {390.0, 844.0}}
+              Other, 0x10a1af9e0, {{0.0, 0.0}, {390.0, 844.0}}
+              Other, 0x10a1afb00, {{0.0, 0.0}, {390.0, 844.0}}
+        Other, 0x10a1afc20, {{0.0, 0.0}, {390.0, 844.0}}
+    Window, 0x10a1afd40, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x10a1afe60, {{0.0, 0.0}, {390.0, 844.0}}
+        Other, 0x10a1aff80, {{0.0, 0.0}, {390.0, 844.0}}
+    Window, 0x10a1b00a0, {{0.0, 0.0}, {130.0, 281.3}}
+      Other, 0x10a1b01c0, {{0.0, 0.0}, {130.0, 281.3}}
+        Other, 0x10a1b1600, {{0.0, 0.0}, {130.0, 281.3}}
+    Window, 0x10a1b1720, {{0.0, 0.0}, {390.0, 844.0}}
+      StatusBar, 0x10a1b1840, {{0.0, 0.0}, {390.0, 47.0}}
+        Other, 0x10a1b1960, {{0.0, 0.0}, {390.0, 47.0}}
+          Other, 0x10a1b1a80, {{0.0, 0.0}, {390.0, 47.0}}
+            Other, 0x10a1b1ba0, {{8.0, -2.3}, {185.7, 10.7}}
+            Other, 0x10a1b1cc0, {{197.7, -2.3}, {185.3, 10.7}}
+            Other, 0x10a1b1de0, {{8.0, 19.7}, {185.7, 10.7}}
+            StaticText, 0x10a1b1f00, {{36.3, 15.7}, {31.3, 18.7}}, label: '1:57 PM'
+            Other, 0x10a1b2020, {{197.7, 19.7}, {185.3, 10.7}}
+            Other, 0x10a1b2140, {{302.3, 19.0}, {17.0, 11.3}}, label: 'Cellular', value: No signal
+            Other, 0x10a1b2260, {{324.7, 18.3}, {16.7, 12.0}}, identifier: '3 of 3 Wi-Fi bars', value: SSID, 3 of 3 Wi-Fi...
+            Other, 0x10a1b2380, {{346.7, 18.7}, {25.0, 12.0}}, label: '100% battery power', value: Not charging
+    Window, 0x10a1b24a0, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x10a1b25c0, {{0.0, 0.0}, {390.0, 844.0}}
+    Window, 0x10a1b26e0, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x10a1b2800, {{0.0, 0.0}, {390.0, 844.0}}
+Path to element:
+ →Application, 0x107e8b6b0, pid: 2197, label: ' '
+Query chain:
+ →Find: Application 'com.apple.springboard'
+  Output: {
+    Application, 0x107e90270, pid: 2197, label: ' '
+  }

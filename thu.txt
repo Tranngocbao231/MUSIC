@@ -1,0 +1,745 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project DuoPlay.xcodeproj -scheme DuoPlay -destination id=7DD3E825-9325-406C-BD14-68240631F891 -derivedDataPath build -collect-test-diagnostics never
+
+2026-12-23 13:52:55.485900+0000 DuoPlayTests-Runner[11598:38874] [Default] Running tests...
+2026-12-23 13:52:55.549654+0000 DuoPlayTests-Runner[11598:39238] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+    t =      nans Interface orientation changed to Portrait
+2026-12-23 13:53:18.399621+0000 DuoPlayTests-Runner[11598:38874] [General] CA Telemetry timedout after 20 seconds due to app launch has not reached all responsive milestones
+2026-12-23 13:53:18.402439+0000 DuoPlayTests-Runner[11598:39242] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+Test Suite 'All tests' started at 2026-12-23 13:53:18.409.
+Test Suite 'DuoPlayTests.xctest' started at 2026-12-23 13:53:18.420.
+Test Suite 'WidgetTests' started at 2026-12-23 13:53:18.422.
+Test Case '-[DuoPlayTests.WidgetTests testWidget]' started.
+    t =     0.01s Start Test at 2026-12-23 13:53:18.435
+    t =     1.17s Set Up
+    t =     1.19s Open com.duoplay.app
+    t =     1.19s     Launch com.duoplay.app
+    t =    14.22s         Setting up automation session
+    t =    19.96s Waiting 60.0s for "Trang thử" StaticText to exist
+    t =    21.01s     Checking `Expect predicate `existsNoRetry == 1` for object "Trang thử" StaticText`
+    t =    21.01s         Checking existence of `"Trang thử" StaticText`
+    t =    24.39s         Capturing element debug description
+    t =    25.05s     Checking `Expect predicate `existsNoRetry == 1` for object "Trang thử" StaticText`
+    t =    25.05s         Checking existence of `"Trang thử" StaticText`
+    t =    25.91s         Capturing element debug description
+    t =    26.01s     Checking `Expect predicate `existsNoRetry == 1` for object "Trang thử" StaticText`
+    t =    26.01s         Checking existence of `"Trang thử" StaticText`
+    t =    26.16s         Capturing element debug description
+    t =    27.05s     Checking `Expect predicate `existsNoRetry == 1` for object "Trang thử" StaticText`
+    t =    27.05s         Checking existence of `"Trang thử" StaticText`
+    t =    31.91s         Capturing element debug description
+    t =    32.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Trang thử" StaticText`
+    t =    32.15s         Checking existence of `"Trang thử" StaticText`
+    t =    41.26s Requesting snapshot of accessibility hierarchy for app with pid 2197
+    t =    42.76s Requesting snapshot of accessibility hierarchy for app with pid 2197
+    t =    43.01s Pressing Home button
+    t =    46.60s Waiting 20.0s for "DuoPlay" Icon to exist
+    t =    47.62s     Checking `Expect predicate `existsNoRetry == 1` for object "DuoPlay" Icon`
+    t =    47.62s         Checking existence of `"DuoPlay" Icon`
+    t =    47.92s Press "DuoPlay" Icon for 1.5 seconds
+    t =    47.92s     Find the "DuoPlay" Icon
+    t =    48.22s     Check for interrupting elements affecting "DuoPlay" Icon
+    t =    48.43s     Synthesize event
+    t =    50.43s Waiting 8.0s for Any (First Match) to exist
+    t =    51.47s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    51.47s         Checking existence of `Any (First Match)`
+    t =    52.72s Tap Any (First Match)
+    t =    52.72s     Find the Any (First Match)
+    t =    54.09s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    54.10s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    54.16s     Check for interrupting elements affecting "Medium-sized widget" Button
+    t =    54.38s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    54.39s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    54.43s     Synthesize event
+    t =    59.10s Requesting snapshot of accessibility hierarchy for app with pid 2197
+    t =    65.67s Requesting snapshot of accessibility hierarchy for app with pid 2197
+    t =    66.37s Waiting 30.0s for "Bài thử số 1" StaticText to exist
+    t =    67.42s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 1" StaticText`
+    t =    67.42s         Checking existence of `"Bài thử số 1" StaticText`
+    t =    68.88s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    68.99s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    72.21s Requesting snapshot of accessibility hierarchy for app with pid 2197
+    t =    77.83s Requesting snapshot of accessibility hierarchy for app with pid 2197
+    t =    78.35s Checking existence of `"Dừng" Button`
+    t =    79.62s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    79.63s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    79.77s Tap "Dừng" Button
+    t =    79.77s     Find the "Dừng" Button
+    t =    80.70s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    80.71s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    80.81s     Check for interrupting elements affecting "Dừng" Button
+    t =    81.35s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    81.38s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    81.46s     Synthesize event
+    t =    82.24s Waiting 20.0s for "Phát" Button to exist
+    t =    83.29s     Checking `Expect predicate `existsNoRetry == 1` for object "Phát" Button`
+    t =    83.30s         Checking existence of `"Phát" Button`
+    t =    84.17s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    84.17s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    84.24s         Capturing element debug description
+    t =    85.29s     Checking `Expect predicate `existsNoRetry == 1` for object "Phát" Button`
+    t =    85.29s         Checking existence of `"Phát" Button`
+    t =    86.56s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    86.56s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    86.62s         Capturing element debug description
+    t =    87.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Phát" Button`
+    t =    87.25s         Checking existence of `"Phát" Button`
+    t =    88.65s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    88.69s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    88.75s         Capturing element debug description
+    t =    89.29s     Checking `Expect predicate `existsNoRetry == 1` for object "Phát" Button`
+    t =    89.29s         Checking existence of `"Phát" Button`
+    t =    90.36s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    90.36s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    90.48s         Capturing element debug description
+    t =    91.29s     Checking `Expect predicate `existsNoRetry == 1` for object "Phát" Button`
+    t =    91.29s         Checking existence of `"Phát" Button`
+    t =    93.32s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    97.24s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    97.31s         Capturing element debug description
+    t =    98.29s     Checking `Expect predicate `existsNoRetry == 1` for object "Phát" Button`
+    t =    98.30s         Checking existence of `"Phát" Button`
+    t =    99.66s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    99.66s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =    99.75s         Capturing element debug description
+    t =   100.29s     Checking `Expect predicate `existsNoRetry == 1` for object "Phát" Button`
+    t =   100.30s         Checking existence of `"Phát" Button`
+    t =   101.72s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   101.78s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   101.88s         Capturing element debug description
+    t =   102.37s     Checking `Expect predicate `existsNoRetry == 1` for object "Phát" Button`
+    t =   102.37s         Checking existence of `"Phát" Button`
+    t =   102.65s         Capturing element debug description
+    t =   102.72s     Checking existence of `"Phát" Button`
+    t =   105.48s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   105.53s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   105.63s Collecting debug information to assist test failure triage
+    t =   105.64s     Requesting snapshot of accessibility hierarchy for app with pid 2197
+    t =   108.18s Requesting snapshot of accessibility hierarchy for app with pid 2197
+    t =   114.54s Requesting snapshot of accessibility hierarchy for app with pid 2197
+    t =   115.10s Press "Dừng" Button[0.50, 0.50] for 0.1 seconds
+    t =   115.10s     Find the "Dừng" Button
+    t =   117.05s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   117.07s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   117.25s     Check for interrupting elements affecting "Dừng" Button
+    t =   117.64s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   117.65s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   117.72s     Synthesize event
+    t =   118.24s         Find the "Dừng" Button
+    t =   120.12s             Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   120.13s             Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   120.21s         Find the "Dừng" Button
+    t =   121.49s             Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   121.50s             Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   121.58s         Find the "Dừng" Button
+    t =   122.85s             Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   122.87s             Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   123.32s Waiting 20.0s for "Phát" Button to exist
+    t =   129.36s     Checking `Expect predicate `existsNoRetry == 1` for object "Phát" Button`
+    t =   129.36s         Checking existence of `"Phát" Button`
+    t =   131.35s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   131.35s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   131.53s         Capturing element debug description
+    t =   132.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Phát" Button`
+    t =   132.32s         Checking existence of `"Phát" Button`
+    t =   133.80s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   133.81s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   133.87s         Capturing element debug description
+    t =   134.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Phát" Button`
+    t =   134.32s         Checking existence of `"Phát" Button`
+    t =   135.70s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   135.73s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   135.93s         Capturing element debug description
+    t =   136.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Phát" Button`
+    t =   136.35s         Checking existence of `"Phát" Button`
+    t =   137.97s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   138.00s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   138.16s         Capturing element debug description
+    t =   138.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Phát" Button`
+    t =   138.89s         Checking existence of `"Phát" Button`
+    t =   139.89s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   140.04s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   140.12s         Capturing element debug description
+    t =   140.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Phát" Button`
+    t =   140.34s         Checking existence of `"Phát" Button`
+    t =   141.65s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   141.65s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   141.71s         Capturing element debug description
+    t =   142.41s     Checking `Expect predicate `existsNoRetry == 1` for object "Phát" Button`
+    t =   142.44s         Checking existence of `"Phát" Button`
+    t =   144.15s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   144.16s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   144.22s         Capturing element debug description
+    t =   144.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Phát" Button`
+    t =   144.32s         Checking existence of `"Phát" Button`
+    t =   144.97s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   144.98s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   145.06s         Capturing element debug description
+    t =   145.37s     Checking `Expect predicate `existsNoRetry == 1` for object "Phát" Button`
+    t =   145.37s         Checking existence of `"Phát" Button`
+    t =   146.12s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   146.15s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   146.21s         Capturing element debug description
+    t =   146.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Phát" Button`
+    t =   146.32s         Checking existence of `"Phát" Button`
+    t =   147.14s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   147.24s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   147.35s         Capturing element debug description
+    t =   148.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Phát" Button`
+    t =   148.32s         Checking existence of `"Phát" Button`
+    t =   148.64s         Capturing element debug description
+    t =   148.64s     Checking existence of `"Phát" Button`
+    t =   150.66s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   150.75s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   150.80s Collecting debug information to assist test failure triage
+    t =   150.80s     Requesting snapshot of accessibility hierarchy for app with pid 2197
+/Users/runner/work/MUSIC/MUSIC/App/Tests/WidgetTests.swift:61: error: -[DuoPlayTests.WidgetTests testWidget] : XCTAssertTrue failed - Bấm Dừng không có tác dụng
+    t =   160.20s Requesting snapshot of accessibility hierarchy for app with pid 2197
+    t =   165.72s Requesting snapshot of accessibility hierarchy for app with pid 2197
+    t =   166.33s Checking existence of `"Phát" Button`
+    t =   168.25s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   168.45s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+/Users/runner/work/MUSIC/MUSIC/App/Tests/WidgetTests.swift:56: error: -[DuoPlayTests.WidgetTests testWidget] : failed - Không thấy nút Phát
+    t =   168.56s Checking existence of `"Bài tiếp theo" Button`
+    t =   170.35s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   170.36s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   170.43s Tap "Bài tiếp theo" Button
+    t =   170.43s     Find the "Bài tiếp theo" Button
+    t =   172.29s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   172.35s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   172.40s     Check for interrupting elements affecting "Bài tiếp theo" Button
+    t =   172.93s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   172.94s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   173.13s     Synthesize event
+    t =   173.75s Waiting 20.0s for "Bài thử số 2" StaticText to exist
+    t =   174.79s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 2" StaticText`
+    t =   174.79s         Checking existence of `"Bài thử số 2" StaticText`
+    t =   175.98s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   175.98s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   176.07s         Capturing element debug description
+    t =   176.84s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 2" StaticText`
+    t =   176.84s         Checking existence of `"Bài thử số 2" StaticText`
+    t =   178.66s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   178.69s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   178.92s         Capturing element debug description
+    t =   179.84s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 2" StaticText`
+    t =   179.85s         Checking existence of `"Bài thử số 2" StaticText`
+    t =   181.02s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   181.03s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   181.13s         Capturing element debug description
+    t =   181.81s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 2" StaticText`
+    t =   181.81s         Checking existence of `"Bài thử số 2" StaticText`
+    t =   184.05s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   184.07s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   184.26s         Capturing element debug description
+    t =   184.82s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 2" StaticText`
+    t =   184.82s         Checking existence of `"Bài thử số 2" StaticText`
+    t =   186.76s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   186.77s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   186.89s         Capturing element debug description
+    t =   187.82s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 2" StaticText`
+    t =   187.82s         Checking existence of `"Bài thử số 2" StaticText`
+    t =   189.34s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   189.35s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   189.48s         Capturing element debug description
+    t =   189.80s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 2" StaticText`
+    t =   189.80s         Checking existence of `"Bài thử số 2" StaticText`
+    t =   191.20s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   191.21s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   191.35s         Capturing element debug description
+    t =   191.77s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 2" StaticText`
+    t =   191.78s         Checking existence of `"Bài thử số 2" StaticText`
+    t =   192.80s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   192.85s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   192.91s         Capturing element debug description
+    t =   193.75s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 2" StaticText`
+    t =   193.75s         Checking existence of `"Bài thử số 2" StaticText`
+    t =   194.07s         Capturing element debug description
+    t =   194.07s     Checking existence of `"Bài thử số 2" StaticText`
+    t =   195.97s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   195.98s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   196.27s Collecting debug information to assist test failure triage
+    t =   196.27s     Requesting snapshot of accessibility hierarchy for app with pid 2197
+    t =   198.22s Requesting snapshot of accessibility hierarchy for app with pid 2197
+    t =   203.99s Requesting snapshot of accessibility hierarchy for app with pid 2197
+    t =   204.69s Press "Bài tiếp theo" Button[0.50, 0.50] for 0.1 seconds
+    t =   204.69s     Find the "Bài tiếp theo" Button
+    t =   206.38s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   206.39s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   206.46s     Check for interrupting elements affecting "Bài tiếp theo" Button
+    t =   206.85s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   206.86s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   206.94s     Synthesize event
+    t =   207.50s         Find the "Bài tiếp theo" Button
+    t =   208.64s             Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   208.64s             Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   208.82s         Find the "Bài tiếp theo" Button
+    t =   210.54s             Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   210.55s             Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   210.75s         Find the "Bài tiếp theo" Button
+    t =   212.00s             Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   212.02s             Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   212.64s Waiting 20.0s for "Bài thử số 2" StaticText to exist
+    t =   213.74s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 2" StaticText`
+    t =   213.74s         Checking existence of `"Bài thử số 2" StaticText`
+    t =   215.15s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   215.16s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   215.24s         Capturing element debug description
+    t =   215.68s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 2" StaticText`
+    t =   215.68s         Checking existence of `"Bài thử số 2" StaticText`
+    t =   217.04s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   217.05s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   217.12s         Capturing element debug description
+    t =   217.65s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 2" StaticText`
+    t =   217.65s         Checking existence of `"Bài thử số 2" StaticText`
+    t =   218.79s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   218.81s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   218.87s         Capturing element debug description
+    t =   219.71s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 2" StaticText`
+    t =   219.71s         Checking existence of `"Bài thử số 2" StaticText`
+    t =   220.82s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   220.91s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   221.05s         Capturing element debug description
+    t =   221.70s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 2" StaticText`
+    t =   221.70s         Checking existence of `"Bài thử số 2" StaticText`
+    t =   223.12s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   223.13s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   223.22s         Capturing element debug description
+    t =   223.67s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 2" StaticText`
+    t =   223.67s         Checking existence of `"Bài thử số 2" StaticText`
+    t =   224.85s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   224.92s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   225.00s         Capturing element debug description
+    t =   225.74s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 2" StaticText`
+    t =   225.74s         Checking existence of `"Bài thử số 2" StaticText`
+    t =   226.56s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   226.56s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   226.62s         Capturing element debug description
+    t =   226.70s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 2" StaticText`
+    t =   226.70s         Checking existence of `"Bài thử số 2" StaticText`
+    t =   227.61s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   227.62s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   227.71s         Capturing element debug description
+    t =   228.74s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 2" StaticText`
+    t =   228.75s         Checking existence of `"Bài thử số 2" StaticText`
+    t =   230.02s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   230.05s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   230.20s         Capturing element debug description
+    t =   230.71s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 2" StaticText`
+    t =   230.71s         Checking existence of `"Bài thử số 2" StaticText`
+    t =   231.78s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   231.79s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   231.90s         Capturing element debug description
+    t =   232.65s     Checking `Expect predicate `existsNoRetry == 1` for object "Bài thử số 2" StaticText`
+    t =   232.65s         Checking existence of `"Bài thử số 2" StaticText`
+    t =   232.96s         Capturing element debug description
+    t =   232.97s     Checking existence of `"Bài thử số 2" StaticText`
+    t =   234.63s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   234.64s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   234.70s Collecting debug information to assist test failure triage
+    t =   234.70s     Requesting snapshot of accessibility hierarchy for app with pid 2197
+/Users/runner/work/MUSIC/MUSIC/App/Tests/WidgetTests.swift:61: error: -[DuoPlayTests.WidgetTests testWidget] : XCTAssertTrue failed - Bấm Bài tiếp theo không có tác dụng
+    t =   239.59s Requesting snapshot of accessibility hierarchy for app with pid 2197
+    t =   241.40s Requesting snapshot of accessibility hierarchy for app with pid 2197
+    t =   241.68s Terminate com.duoplay.app:12361
+    t =   246.69s Checking existence of `"Dừng" Button`
+    t =   247.14s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   247.14s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   247.17s Tap "Dừng" Button
+    t =   247.18s     Find the "Dừng" Button
+    t =   247.58s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   247.59s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   247.63s     Check for interrupting elements affecting "Dừng" Button
+    t =   247.75s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   247.76s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   247.79s     Synthesize event
+    t =   248.20s Waiting 90.0s for "Dừng" Button to not exist
+    t =   249.20s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   249.21s         Checking existence of `"Dừng" Button`
+    t =   249.53s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   249.54s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   249.57s         Capturing element debug description
+    t =   250.22s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   250.22s         Checking existence of `"Dừng" Button`
+    t =   250.50s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   250.51s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   250.55s         Capturing element debug description
+    t =   251.27s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   251.27s         Checking existence of `"Dừng" Button`
+    t =   251.70s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   251.71s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   251.74s         Capturing element debug description
+    t =   252.25s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   252.25s         Checking existence of `"Dừng" Button`
+    t =   252.66s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   252.67s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   252.71s         Capturing element debug description
+    t =   253.24s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   253.24s         Checking existence of `"Dừng" Button`
+    t =   253.64s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   253.64s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   253.68s         Capturing element debug description
+    t =   254.29s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   254.29s         Checking existence of `"Dừng" Button`
+    t =   254.59s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   254.60s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   254.64s         Capturing element debug description
+    t =   255.25s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   255.25s         Checking existence of `"Dừng" Button`
+    t =   255.81s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   255.82s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   255.87s         Capturing element debug description
+    t =   256.27s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   256.27s         Checking existence of `"Dừng" Button`
+    t =   256.97s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   256.98s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   257.04s         Capturing element debug description
+    t =   257.24s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   257.24s         Checking existence of `"Dừng" Button`
+    t =   257.58s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   257.59s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   257.63s         Capturing element debug description
+    t =   258.24s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   258.24s         Checking existence of `"Dừng" Button`
+    t =   258.61s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   258.61s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   258.64s         Capturing element debug description
+    t =   259.27s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   259.27s         Checking existence of `"Dừng" Button`
+    t =   259.77s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   259.77s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   259.81s         Capturing element debug description
+    t =   260.20s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   260.21s         Checking existence of `"Dừng" Button`
+    t =   260.55s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   260.55s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   260.59s         Capturing element debug description
+    t =   261.20s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   261.21s         Checking existence of `"Dừng" Button`
+    t =   261.72s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   261.73s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   261.77s         Capturing element debug description
+    t =   262.28s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   262.28s         Checking existence of `"Dừng" Button`
+    t =   263.09s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   263.09s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   263.13s         Capturing element debug description
+    t =   263.22s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   263.23s         Checking existence of `"Dừng" Button`
+    t =   263.71s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   263.72s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   263.75s         Capturing element debug description
+    t =   264.27s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   264.27s         Checking existence of `"Dừng" Button`
+    t =   264.71s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   264.72s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   264.75s         Capturing element debug description
+    t =   265.25s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   265.25s         Checking existence of `"Dừng" Button`
+    t =   265.63s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   265.63s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   265.67s         Capturing element debug description
+    t =   266.27s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   266.27s         Checking existence of `"Dừng" Button`
+    t =   266.89s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   266.90s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   266.94s         Capturing element debug description
+    t =   267.24s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   267.24s         Checking existence of `"Dừng" Button`
+    t =   267.78s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   267.78s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   274.18s         Capturing element debug description
+    t =   274.22s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   274.22s         Checking existence of `"Dừng" Button`
+    t =   275.25s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   275.26s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   275.31s         Capturing element debug description
+    t =   276.26s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   276.26s         Checking existence of `"Dừng" Button`
+    t =   277.34s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   277.39s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   277.51s         Capturing element debug description
+    t =   278.24s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   278.24s         Checking existence of `"Dừng" Button`
+    t =   279.25s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   279.26s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   279.36s         Capturing element debug description
+    t =   280.20s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   280.21s         Checking existence of `"Dừng" Button`
+    t =   281.39s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   281.40s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   281.47s         Capturing element debug description
+    t =   282.21s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   282.21s         Checking existence of `"Dừng" Button`
+    t =   283.35s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   283.36s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   283.40s         Capturing element debug description
+    t =   284.24s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   284.24s         Checking existence of `"Dừng" Button`
+    t =   285.31s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   285.31s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   285.40s         Capturing element debug description
+    t =   286.24s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   286.24s         Checking existence of `"Dừng" Button`
+    t =   287.21s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   287.22s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   287.28s         Capturing element debug description
+    t =   288.22s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   288.22s         Checking existence of `"Dừng" Button`
+    t =   288.81s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   288.83s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   288.89s         Capturing element debug description
+    t =   289.21s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   289.21s         Checking existence of `"Dừng" Button`
+    t =   290.07s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   290.09s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   290.17s         Capturing element debug description
+    t =   290.28s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   290.28s         Checking existence of `"Dừng" Button`
+    t =   291.18s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   291.19s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   291.27s         Capturing element debug description
+    t =   292.22s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   292.22s         Checking existence of `"Dừng" Button`
+    t =   293.13s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   293.14s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   293.18s         Capturing element debug description
+    t =   293.28s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   293.28s         Checking existence of `"Dừng" Button`
+    t =   294.00s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   294.04s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   294.12s         Capturing element debug description
+    t =   294.20s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   294.21s         Checking existence of `"Dừng" Button`
+    t =   295.14s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   295.17s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   295.22s         Capturing element debug description
+    t =   296.25s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   296.26s         Checking existence of `"Dừng" Button`
+    t =   297.08s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   297.09s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   297.17s         Capturing element debug description
+    t =   297.29s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   297.29s         Checking existence of `"Dừng" Button`
+    t =   297.79s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   297.81s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   297.85s         Capturing element debug description
+    t =   298.27s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   298.28s         Checking existence of `"Dừng" Button`
+    t =   299.33s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   299.36s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   299.42s         Capturing element debug description
+    t =   300.29s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   300.29s         Checking existence of `"Dừng" Button`
+    t =   301.05s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   301.05s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   301.10s         Capturing element debug description
+    t =   301.20s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   301.21s         Checking existence of `"Dừng" Button`
+    t =   301.85s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   301.94s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   302.04s         Capturing element debug description
+    t =   302.24s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   302.24s         Checking existence of `"Dừng" Button`
+    t =   302.63s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   302.64s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   302.68s         Capturing element debug description
+    t =   303.20s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   303.21s         Checking existence of `"Dừng" Button`
+    t =   303.83s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   303.87s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   303.92s         Capturing element debug description
+    t =   304.23s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   304.23s         Checking existence of `"Dừng" Button`
+    t =   304.98s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   304.99s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   305.03s         Capturing element debug description
+    t =   305.24s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   305.24s         Checking existence of `"Dừng" Button`
+    t =   305.71s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   305.72s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   305.75s         Capturing element debug description
+    t =   306.25s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   306.25s         Checking existence of `"Dừng" Button`
+    t =   306.90s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   306.90s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   306.94s         Capturing element debug description
+    t =   307.27s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   307.27s         Checking existence of `"Dừng" Button`
+    t =   307.87s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   307.87s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   307.92s         Capturing element debug description
+    t =   308.22s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   308.23s         Checking existence of `"Dừng" Button`
+    t =   309.01s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   309.01s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   309.10s         Capturing element debug description
+    t =   309.21s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   309.21s         Checking existence of `"Dừng" Button`
+    t =   309.83s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   309.84s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   309.91s         Capturing element debug description
+    t =   310.24s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   310.24s         Checking existence of `"Dừng" Button`
+    t =   311.03s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   311.03s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   311.07s         Capturing element debug description
+    t =   311.28s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   311.28s         Checking existence of `"Dừng" Button`
+    t =   311.74s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   311.75s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   311.80s         Capturing element debug description
+    t =   312.20s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   312.21s         Checking existence of `"Dừng" Button`
+    t =   312.98s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   312.98s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   313.02s         Capturing element debug description
+    t =   313.22s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   313.23s         Checking existence of `"Dừng" Button`
+    t =   313.59s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   313.59s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   313.63s         Capturing element debug description
+    t =   314.27s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   314.27s         Checking existence of `"Dừng" Button`
+    t =   314.79s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   314.80s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   314.85s         Capturing element debug description
+    t =   315.25s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   315.26s         Checking existence of `"Dừng" Button`
+    t =   315.69s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   315.69s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   315.73s         Capturing element debug description
+    t =   316.26s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   316.26s         Checking existence of `"Dừng" Button`
+    t =   316.96s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   316.99s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   317.04s         Capturing element debug description
+    t =   317.27s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   317.27s         Checking existence of `"Dừng" Button`
+    t =   317.99s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   318.00s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   318.06s         Capturing element debug description
+    t =   318.27s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   318.27s         Checking existence of `"Dừng" Button`
+    t =   318.66s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   318.67s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   318.73s         Capturing element debug description
+    t =   319.24s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   319.24s         Checking existence of `"Dừng" Button`
+    t =   320.03s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   320.03s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   320.08s         Capturing element debug description
+    t =   320.29s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   320.29s         Checking existence of `"Dừng" Button`
+    t =   320.68s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   320.70s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   320.74s         Capturing element debug description
+    t =   321.26s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   321.26s         Checking existence of `"Dừng" Button`
+    t =   321.64s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   321.65s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   321.70s         Capturing element debug description
+    t =   322.20s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   322.21s         Checking existence of `"Dừng" Button`
+    t =   322.55s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   322.55s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   322.59s         Capturing element debug description
+    t =   323.20s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   323.21s         Checking existence of `"Dừng" Button`
+    t =   323.72s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   323.73s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   323.78s         Capturing element debug description
+    t =   324.29s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   324.29s         Checking existence of `"Dừng" Button`
+    t =   324.75s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   324.76s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   324.81s         Capturing element debug description
+    t =   325.22s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   325.22s         Checking existence of `"Dừng" Button`
+    t =   325.74s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   325.81s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   325.91s         Capturing element debug description
+    t =   326.23s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   326.23s         Checking existence of `"Dừng" Button`
+    t =   326.72s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   326.72s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   326.76s         Capturing element debug description
+    t =   327.28s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   327.28s         Checking existence of `"Dừng" Button`
+    t =   327.84s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   327.85s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   327.92s         Capturing element debug description
+    t =   328.24s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   328.24s         Checking existence of `"Dừng" Button`
+    t =   328.90s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   328.91s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   328.96s         Capturing element debug description
+    t =   329.28s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   329.28s         Checking existence of `"Dừng" Button`
+    t =   329.74s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   329.75s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   329.81s         Capturing element debug description
+    t =   330.22s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   330.22s         Checking existence of `"Dừng" Button`
+    t =   330.62s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   330.64s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   330.74s         Capturing element debug description
+    t =   331.24s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   331.24s         Checking existence of `"Dừng" Button`
+    t =   331.96s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   331.97s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   332.03s         Capturing element debug description
+    t =   332.24s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   332.24s         Checking existence of `"Dừng" Button`
+    t =   333.02s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   333.05s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   333.11s         Capturing element debug description
+    t =   333.21s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   333.21s         Checking existence of `"Dừng" Button`
+    t =   333.85s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   333.85s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   333.94s         Capturing element debug description
+    t =   334.26s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   334.26s         Checking existence of `"Dừng" Button`
+    t =   335.23s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   335.23s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   335.30s         Capturing element debug description
+    t =   336.24s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   336.24s         Checking existence of `"Dừng" Button`
+    t =   337.00s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   337.00s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   337.07s         Capturing element debug description
+    t =   337.28s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   337.28s         Checking existence of `"Dừng" Button`
+    t =   337.92s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   337.93s Ignoring failure to get hierarchy for remote element in process 12820 (Error getting main window kAXErrorServerNotFound)
+    t =   338.03s         Capturing element debug description
+    t =   338.20s     Checking `Expect predicate `existsNoRetry == 0` for object "Dừng" Button`
+    t =   338.21s         Checking existence of `"Dừng" Button`
+    t =   340.03s Requesting snapshot of accessibility hierarchy for app with pid 2197
+    t =   345.37s Requesting snapshot of accessibility hierarchy for app with pid 2197
+    t =   345.92s Tear Down
+    t =   347.11s     Requesting snapshot of accessibility hierarchy for app with pid 2197
+    t =   352.44s     Requesting snapshot of accessibility hierarchy for app with pid 2197
+Test Case '-[DuoPlayTests.WidgetTests testWidget]' failed (383.493 seconds).
+Test Suite 'WidgetTests' failed at 2026-12-23 13:59:41.918.
+	 Executed 1 test, with 3 failures (0 unexpected) in 383.493 (383.496) seconds
+Test Suite 'DuoPlayTests.xctest' failed at 2026-12-23 13:59:41.920.
+	 Executed 1 test, with 3 failures (0 unexpected) in 383.493 (383.500) seconds
+Test Suite 'All tests' failed at 2026-12-23 13:59:41.923.
+	 Executed 1 test, with 3 failures (0 unexpected) in 383.493 (383.514) seconds
+2026-12-23 14:00:15.357 xcodebuild[10450:35668] [MT] IDETestOperationsObserverDebug: 464.268 elapsed -- Testing started completed.
+2026-12-23 14:00:15.357 xcodebuild[10450:35668] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-23 14:00:15.357 xcodebuild[10450:35668] [MT] IDETestOperationsObserverDebug: 464.268 sec, +464.268 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/MUSIC/MUSIC/build/Logs/Test/Test-DuoPlay-2026.12.23_13-52-29-+0000.xcresult
+
+Failing tests:
+	WidgetTests.testWidget()
+	WidgetTests.testWidget()
+	WidgetTests.testWidget()
+
+** TEST EXECUTE FAILED **
+
+Testing started
