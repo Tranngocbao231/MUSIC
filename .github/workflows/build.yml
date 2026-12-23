@@ -21,7 +21,8 @@ env:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # Máy Intel: nhóm arm64 (`macos-latest`) hay hết máy trống, chờ 15 phút là bị huỷ.
+    runs-on: macos-26-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
